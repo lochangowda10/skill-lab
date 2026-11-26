@@ -49,3 +49,12 @@ springdoc:
     path: /swagger-ui.html
     operations-sorter: method
     disable-swagger-default-url: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
