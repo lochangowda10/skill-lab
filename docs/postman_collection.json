@@ -1,0 +1,364 @@
+{
+  "info": {
+    "name": "Warehouse Inventory API",
+    "description": "Postman Collection for Warehouse Inventory and Stock Movement System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "1"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Get All Items",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items"
+          }
+        },
+        {
+          "name": "Get Active Items",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items/active"
+          }
+        },
+        {
+          "name": "Search Items",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items",
+            "queryParams": [
+              { "key": "search", "value": "Steel" }
+            ]
+          }
+        },
+        {
+          "name": "Get Item by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items/1"
+          }
+        },
+        {
+          "name": "Get Item by Code",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/items/code/ITM-001"
+          }
+        },
+        {
+          "name": "Create Item",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/items",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"ITM-011\",\n  \"itemName\": \"Test Item\",\n  \"category\": \"Test\",\n  \"unit\": \"PCS\",\n  \"reorderLevel\": 10,\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Item",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/items/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"ITM-001\",\n  \"itemName\": \"Steel Pipes 2 inch Updated\",\n  \"category\": \"Raw Materials\",\n  \"unit\": \"MTR\",\n  \"reorderLevel\": 75,\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate Item",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/items/1/deactivate"
+          }
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/items/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Warehouses",
+      "item": [
+        {
+          "name": "Get All Warehouses",
+          "request": { "method": "GET", "url": "{{base_url}}/warehouses" }
+        },
+        {
+          "name": "Get Active Warehouses",
+          "request": { "method": "GET", "url": "{{base_url}}/warehouses/active" }
+        },
+        {
+          "name": "Search Warehouses",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/warehouses",
+            "queryParams": [{ "key": "search", "value": "Bangalore" }]
+          }
+        },
+        {
+          "name": "Get Warehouse by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/warehouses/1" }
+        },
+        {
+          "name": "Create Warehouse",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/warehouses",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warehouseCode\": \"WH-005\",\n  \"warehouseName\": \"New Warehouse\",\n  \"address\": \"789 New Location\",\n  \"city\": \"Hyderabad\",\n  \"contactPerson\": \"Test Contact\",\n  \"active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Warehouse",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/warehouses/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"warehouseCode\": \"WH-001\",\n  \"warehouseName\": \"Main Warehouse - North Updated\",\n  \"address\": \"123 Industrial Area, Sector 5\",\n  \"city\": \"Bangalore\",\n  \"contactPerson\": \"Rajesh Kumar\",\n  \"active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock Receipts",
+      "item": [
+        {
+          "name": "Get All Receipts",
+          "request": { "method": "GET", "url": "{{base_url}}/stock-receipts" }
+        },
+        {
+          "name": "Get Receipts by Item & Warehouse",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/stock-receipts",
+            "queryParams": [
+              { "key": "itemId", "value": "1" },
+              { "key": "warehouseId", "value": "1" }
+            ]
+          }
+        },
+        {
+          "name": "Get Receipts by Date Range",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/stock-receipts",
+            "queryParams": [
+              { "key": "startDate", "value": "2024-01-01" },
+              { "key": "endDate", "value": "2024-12-31" }
+            ]
+          }
+        },
+        {
+          "name": "Get Receipt by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/stock-receipts/1" }
+        },
+        {
+          "name": "Create Receipt",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/stock-receipts",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiptNumber\": \"GRN-2024-011\",\n  \"itemId\": 1,\n  \"warehouseId\": 1,\n  \"receiptDate\": \"2024-02-15\",\n  \"quantity\": 50.000,\n  \"referenceNumber\": \"PO-2024-011\",\n  \"remarks\": \"Test receipt\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Receipt",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/stock-receipts/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiptNumber\": \"GRN-2024-001\",\n  \"itemId\": 1,\n  \"warehouseId\": 1,\n  \"receiptDate\": \"2024-01-15\",\n  \"quantity\": 120.000,\n  \"referenceNumber\": \"PO-2024-001\",\n  \"remarks\": \"Updated quantity\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Receipt",
+          "request": { "method": "DELETE", "url": "{{base_url}}/stock-receipts/1" }
+        }
+      ]
+    },
+    {
+      "name": "Stock Issues",
+      "item": [
+        {
+          "name": "Get All Issues",
+          "request": { "method": "GET", "url": "{{base_url}}/stock-issues" }
+        },
+        {
+          "name": "Get Issues by Item & Warehouse",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/stock-issues",
+            "queryParams": [
+              { "key": "itemId", "value": "1" },
+              { "key": "warehouseId", "value": "1" }
+            ]
+          }
+        },
+        {
+          "name": "Get Issue by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/stock-issues/1" }
+        },
+        {
+          "name": "Create Issue (Valid Stock)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/stock-issues",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"issueNumber\": \"ISU-2024-009\",\n  \"itemId\": 1,\n  \"warehouseId\": 1,\n  \"issueDate\": \"2024-02-20\",\n  \"quantity\": 10.000,\n  \"issuedTo\": \"Project Delta\",\n  \"purpose\": \"Testing issue\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Issue (Exceeds Stock - Should Fail)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/stock-issues",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"issueNumber\": \"ISU-2024-010\",\n  \"itemId\": 1,\n  \"warehouseId\": 1,\n  \"issueDate\": \"2024-02-20\",\n  \"quantity\": 10000.000,\n  \"issuedTo\": \"Project Delta\",\n  \"purpose\": \"This should fail - exceeds stock\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Issue",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/stock-issues/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"issueNumber\": \"ISU-2024-001\",\n  \"itemId\": 1,\n  \"warehouseId\": 1,\n  \"issueDate\": \"2024-01-20\",\n  \"quantity\": 25.000,\n  \"issuedTo\": \"Project Alpha Updated\",\n  \"purpose\": \"Construction site A updated\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Issue",
+          "request": { "method": "DELETE", "url": "{{base_url}}/stock-issues/1" }
+        }
+      ]
+    },
+    {
+      "name": "Stock Transfers",
+      "item": [
+        {
+          "name": "Get All Transfers",
+          "request": { "method": "GET", "url": "{{base_url}}/stock-transfers" }
+        },
+        {
+          "name": "Get Transfers by Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/stock-transfers",
+            "queryParams": [{ "key": "status", "value": "PENDING" }]
+          }
+        },
+        {
+          "name": "Get Transfer by ID",
+          "request": { "method": "GET", "url": "{{base_url}}/stock-transfers/1" }
+        },
+        {
+          "name": "Create Transfer",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/stock-transfers",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transferNumber\": \"TRF-2024-006\",\n  \"itemId\": 1,\n  \"fromWarehouseId\": 1,\n  \"toWarehouseId\": 2,\n  \"transferDate\": \"2024-02-25\",\n  \"quantity\": 15.000,\n  \"status\": \"PENDING\",\n  \"remarks\": \"Test transfer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Transfer",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/stock-transfers/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transferNumber\": \"TRF-2024-001\",\n  \"itemId\": 1,\n  \"fromWarehouseId\": 1,\n  \"toWarehouseId\": 2,\n  \"transferDate\": \"2024-01-28\",\n  \"quantity\": 25.000,\n  \"status\": \"PENDING\",\n  \"remarks\": \"Updated remarks\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Complete Transfer",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/stock-transfers/1/complete"
+          }
+        },
+        {
+          "name": "Delete Transfer (Not Completed)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/stock-transfers/3" }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Get Stock Balances (All Warehouses)",
+          "request": { "method": "GET", "url": "{{base_url}}/inventory/balances" }
+        },
+        {
+          "name": "Get Stock Balances (Specific Warehouse)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/inventory/balances",
+            "queryParams": [{ "key": "warehouseId", "value": "1" }]
+          }
+        },
+        {
+          "name": "Get Stock Balance by Item",
+          "request": { "method": "GET", "url": "{{base_url}}/inventory/balances/item/1" }
+        },
+        {
+          "name": "Get Low Stock Items",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/inventory/low-stock",
+            "queryParams": [{ "key": "warehouseId", "value": "1" }]
+          }
+        },
+        {
+          "name": "Get Dashboard Stats",
+          "request": { "method": "GET", "url": "{{base_url}}/inventory/dashboard" }
+        }
+      ]
+    }
+  ],
+  "protocolProfileBehavior": {}
+}
