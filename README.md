@@ -324,11 +324,11 @@ See [TEAM_ASSIGNMENTS.md](TEAM_ASSIGNMENTS.md) for detailed workflow.
 - [x] Docker Compose for MySQL + Backend + Frontend
 - [x] Angular 18 + Material project structure
 - [x] Team assignments documented
-- [ ] Angular UI implementation (in progress)
-- [ ] Postman Collection
-- [ ] Test Case Document
-- [ ] Screenshots (8 required)
-- [ ] GitHub Actions CI/CD
+- [x] Angular UI implementation (all 7 modules complete)
+- [x] Postman Collection (`docs/postman_collection.json`)
+- [x] Test Case Document (`docs/TEST_CASES.md`)
+- [x] Screenshots (8 required, in `docs/screenshots/`)
+- [x] GitHub Actions CI/CD (passing)
 
 ---
 
