@@ -3,6 +3,7 @@ package com.warehouse.inventory.service.impl;
 import com.warehouse.inventory.dto.*;
 import com.warehouse.inventory.entity.Item;
 import com.warehouse.inventory.entity.StockTransfer;
+import com.warehouse.inventory.entity.Warehouse;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.repository.*;
 import com.warehouse.inventory.service.InventoryService;

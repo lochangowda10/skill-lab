@@ -12,7 +12,9 @@ import java.util.Optional;
 @Repository
 public interface ItemRepository extends JpaRepository<Item, Long> {
     Optional<Item> findByItemCode(String itemCode);
+    boolean existsByItemCode(String itemCode);
     List<Item> findByActiveTrue();
+    long countByActiveTrue();
     List<Item> findByCategory(String category);
 
     @Query("SELECT i FROM Item i WHERE i.active = true AND i.itemName LIKE %:search% OR i.itemCode LIKE %:search%")

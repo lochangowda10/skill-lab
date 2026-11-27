@@ -14,10 +14,12 @@ import java.util.Optional;
 @Repository
 public interface StockTransferRepository extends JpaRepository<StockTransfer, Long> {
     Optional<StockTransfer> findByTransferNumber(String transferNumber);
+    boolean existsByTransferNumber(String transferNumber);
     List<StockTransfer> findByItem_ItemIdAndFromWarehouse_WarehouseId(Long itemId, Long warehouseId);
     List<StockTransfer> findByItem_ItemIdAndToWarehouse_WarehouseId(Long itemId, Long warehouseId);
     List<StockTransfer> findByTransferDateBetween(LocalDate startDate, LocalDate endDate);
     List<StockTransfer> findByStatus(StockTransfer.TransferStatus status);
+    long countByStatus(StockTransfer.TransferStatus status);
     List<StockTransfer> findByFromWarehouse_WarehouseId(Long warehouseId);
     List<StockTransfer> findByToWarehouse_WarehouseId(Long warehouseId);
 

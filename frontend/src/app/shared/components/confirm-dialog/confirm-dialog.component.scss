@@ -1,0 +1,30 @@
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #333;
+}
+
+.dialog-title mat-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.dialog-content {
+  margin: 16px 0;
+  min-width: 300px;
+
+  p {
+    margin: 0;
+    color: #666;
+    line-height: 1.5;
+  }
+}
+
+.dialog-actions {
+  margin: 8px 0 0;
+  padding: 0;
+  gap: 8px;
+}

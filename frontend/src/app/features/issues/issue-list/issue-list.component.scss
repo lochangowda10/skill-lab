@@ -1,0 +1,74 @@
+.issue-list-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.search-field {
+  min-width: 300px;
+}
+
+.table-container {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  background: white;
+}
+
+.issue-table {
+  width: 100%;
+}
+
+.issue-table th {
+  font-weight: 600;
+  color: #333;
+  background-color: #f5f5f5;
+}
+
+.issue-table td.mat-mdc-cell {
+  padding: 12px 16px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+  background: white;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #999;
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0 0 16px;
+    color: #666;
+    font-size: 1.1rem;
+  }
+}
+
+mat-paginator {
+  background: white;
+  border-top: 1px solid #eee;
+  margin-top: -1px;
+}
+
+@media (max-width: 768px) {
+  .issue-table {
+    font-size: 0.875rem;
+  }
+
+  .issue-table td.mat-mdc-cell,
+  .issue-table th.mat-mdc-header-cell {
+    padding: 8px 12px;
+  }
+
+  .search-field {
+    min-width: 200px;
+  }
+}

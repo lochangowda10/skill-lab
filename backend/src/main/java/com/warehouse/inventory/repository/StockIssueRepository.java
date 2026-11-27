@@ -14,6 +14,7 @@ import java.util.Optional;
 @Repository
 public interface StockIssueRepository extends JpaRepository<StockIssue, Long> {
     Optional<StockIssue> findByIssueNumber(String issueNumber);
+    boolean existsByIssueNumber(String issueNumber);
     List<StockIssue> findByItem_ItemIdAndWarehouse_WarehouseId(Long itemId, Long warehouseId);
     List<StockIssue> findByIssueDateBetween(LocalDate startDate, LocalDate endDate);
     List<StockIssue> findByWarehouse_WarehouseId(Long warehouseId);

@@ -10,7 +10,7 @@ services:
       MYSQL_USER: warehouse_user
       MYSQL_PASSWORD: warehouse_pass
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./backend/src/main/resources/db/migration:/docker-entrypoint-initdb.d

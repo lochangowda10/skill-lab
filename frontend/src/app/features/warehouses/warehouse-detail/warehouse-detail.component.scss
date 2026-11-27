@@ -1,0 +1,84 @@
+.warehouse-detail-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.detail-card {
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+}
+
+.main-info {
+  grid-column: 1 / -1;
+}
+
+.detail-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #666;
+}
+
+.field-value {
+  font-size: 1rem;
+  color: #333;
+}
+
+.status-active {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+.status-inactive {
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.error-card {
+  text-align: center;
+  padding: 32px;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0 0 16px;
+    color: #666;
+  }
+}
+
+@media (max-width: 768px) {
+  .detail-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .main-info {
+    grid-column: auto;
+  }
+}

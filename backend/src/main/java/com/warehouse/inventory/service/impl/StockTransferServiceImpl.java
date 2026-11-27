@@ -8,6 +8,8 @@ import com.warehouse.inventory.exception.BusinessRuleException;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.mapper.StockTransferMapper;
 import com.warehouse.inventory.repository.ItemRepository;
+import com.warehouse.inventory.repository.StockReceiptRepository;
+import com.warehouse.inventory.repository.StockIssueRepository;
 import com.warehouse.inventory.repository.StockTransferRepository;
 import com.warehouse.inventory.repository.WarehouseRepository;
 import com.warehouse.inventory.service.StockTransferService;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -23,6 +26,8 @@ import java.util.List;
 public class StockTransferServiceImpl implements StockTransferService {
 
     private final StockTransferRepository transferRepository;
+    private final StockReceiptRepository receiptRepository;
+    private final StockIssueRepository issueRepository;
     private final ItemRepository itemRepository;
     private final WarehouseRepository warehouseRepository;
     private final StockTransferMapper transferMapper;
@@ -165,30 +170,16 @@ public class StockTransferServiceImpl implements StockTransferService {
         transferRepository.delete(transfer);
     }
 
-    private java.math.BigDecimal calculateAvailableStock(Long itemId, Long warehouseId) {
-        java.math.BigDecimal receipts = transferRepository.getEntityManager()
-                .createQuery("SELECT COALESCE(SUM(r.quantity), 0) FROM StockReceipt r WHERE r.item.itemId = :itemId AND r.warehouse.warehouseId = :warehouseId", java.math.BigDecimal.class)
-                .setParameter("itemId", itemId)
-                .setParameter("warehouseId", warehouseId)
-                .getSingleResult();
+    private BigDecimal calculateAvailableStock(Long itemId, Long warehouseId) {
+        BigDecimal receipts = receiptRepository.getTotalReceiptsByItemAndWarehouse(itemId, warehouseId);
+        BigDecimal issues = issueRepository.getTotalIssuesByItemAndWarehouse(itemId, warehouseId);
+        BigDecimal transfersOut = transferRepository.getTotalTransfersOutByItemAndWarehouse(itemId, warehouseId);
+        BigDecimal transfersIn = transferRepository.getTotalTransfersInByItemAndWarehouse(itemId, warehouseId);
 
-        java.math.BigDecimal issues = transferRepository.getEntityManager()
-                .createQuery("SELECT COALESCE(SUM(i.quantity), 0) FROM StockIssue i WHERE i.item.itemId = :itemId AND i.warehouse.warehouseId = :warehouseId", java.math.BigDecimal.class)
-                .setParameter("itemId", itemId)
-                .setParameter("warehouseId", warehouseId)
-                .getSingleResult();
-
-        java.math.BigDecimal transfersOut = transferRepository.getEntityManager()
-                .createQuery("SELECT COALESCE(SUM(t.quantity), 0) FROM StockTransfer t WHERE t.item.itemId = :itemId AND t.fromWarehouse.warehouseId = :warehouseId AND t.status = 'COMPLETED'", java.math.BigDecimal.class)
-                .setParameter("itemId", itemId)
-                .setParameter("warehouseId", warehouseId)
-                .getSingleResult();
-
-        java.math.BigDecimal transfersIn = transferRepository.getEntityManager()
-                .createQuery("SELECT COALESCE(SUM(t.quantity), 0) FROM StockTransfer t WHERE t.item.itemId = :itemId AND t.toWarehouse.warehouseId = :warehouseId AND t.status = 'COMPLETED'", java.math.BigDecimal.class)
-                .setParameter("itemId", itemId)
-                .setParameter("warehouseId", warehouseId)
-                .getSingleResult();
+        receipts = receipts != null ? receipts : BigDecimal.ZERO;
+        issues = issues != null ? issues : BigDecimal.ZERO;
+        transfersOut = transfersOut != null ? transfersOut : BigDecimal.ZERO;
+        transfersIn = transfersIn != null ? transfersIn : BigDecimal.ZERO;
 
         return receipts.subtract(issues).subtract(transfersOut).add(transfersIn);
     }
