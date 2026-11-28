@@ -1,0 +1,80 @@
+<div class="item-detail-container">
+  <div class="page-header">
+    <h1 class="page-title">Item Details</h1>
+    <div class="page-actions">
+      <button mat-button (click)="onBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to List
+      </button>
+      <button mat-raised-button color="primary" (click)="onEdit()">
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="true" message="Loading item..." />
+  } @else if (error()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-raised-button color="primary" (click)="loadItem(itemId!)">Retry</button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (item()) {
+    <div class="detail-grid">
+      <mat-card class="detail-card main-info">
+        <mat-card-header>
+          <mat-card-title>{{ item()!.itemName }}</mat-card-title>
+          <mat-card-subtitle>{{ item()!.itemCode }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Category</span>
+              <span class="field-value">{{ item()!.category || 'Not specified' }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Unit of Measure</span>
+              <span class="field-value">{{ item()!.unit }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Reorder Level</span>
+              <span class="field-value">{{ item()!.reorderLevel || 0 }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Status</span>
+              <span class="field-value">
+                <mat-chip-set>
+                  <mat-chip [class]="item()!.active ? 'status-active' : 'status-inactive'">
+                    {{ item()!.active ? 'Active' : 'Inactive' }}
+                  </mat-chip>
+                </mat-chip-set>
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="detail-card timestamps">
+        <mat-card-header>
+          <mat-card-title>Timestamps</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Created At</span>
+              <span class="field-value">{{ formatDate(item()!.createdAt) }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Updated At</span>
+              <span class="field-value">{{ formatDate(item()!.updatedAt) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

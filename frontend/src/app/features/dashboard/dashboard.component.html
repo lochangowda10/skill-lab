@@ -1,0 +1,140 @@
+<div class="dashboard-container">
+  <div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <div class="page-actions">
+      <button mat-raised-button color="primary" (click)="loadDashboardData()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="true" message="Loading dashboard..." />
+  } @else {
+    @if (error()) {
+      <mat-card class="error-card">
+        <mat-card-content>
+          <mat-icon color="warn">error</mat-icon>
+          <p>{{ error() }}</p>
+          <button mat-raised-button color="primary" (click)="loadDashboardData()">Retry</button>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <section class="stats-section">
+        <div class="stats-grid">
+          @for (stat of getStatCardConfig(); track stat.label) {
+            <mat-card class="stat-card" [ngClass]="'stat-' + stat.color">
+              <mat-card-content>
+                <div class="stat-content">
+                  <div class="stat-icon" [style.color]="'var(--mat-sys-' + stat.color + ')'">
+                    <mat-icon>{{ stat.icon }}</mat-icon>
+                  </div>
+                  <div class="stat-info">
+                    <p class="stat-value">{{ stat.value }}</p>
+                    <p class="stat-label">{{ stat.label }}</p>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      </section>
+
+      <section class="low-stock-section">
+        <div class="section-header">
+          <h2>Low Stock Items</h2>
+          <span class="item-count">{{ lowStockItems().length }} items need attention</span>
+        </div>
+
+        @if (lowStockItems().length === 0) {
+          <mat-card class="empty-state">
+            <mat-card-content>
+              <mat-icon class="empty-icon">check_circle</mat-icon>
+              <p>All items are well stocked!</p>
+            </mat-card-content>
+          </mat-card>
+        } @else {
+          <div class="table-container">
+            <table mat-table [dataSource]="lowStockItems()" class="low-stock-table">
+              <ng-container matColumnDef="itemCode">
+                <th mat-header-cell *matHeaderCellDef>Item Code</th>
+                <td mat-cell *matCellDef="let item">{{ item.itemCode }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="itemName">
+                <th mat-header-cell *matHeaderCellDef>Item Name</th>
+                <td mat-cell *matCellDef="let item">{{ item.itemName }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="warehouseName">
+                <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+                <td mat-cell *matCellDef="let item">{{ item.warehouseName }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="currentStock">
+                <th mat-header-cell *matHeaderCellDef>Current Stock</th>
+                <td mat-cell *matCellDef="let item">{{ item.currentStock }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="reorderLevel">
+                <th mat-header-cell *matHeaderCellDef>Reorder Level</th>
+                <td mat-cell *matCellDef="let item">{{ item.reorderLevel }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="shortage">
+                <th mat-header-cell *matHeaderCellDef>Shortage</th>
+                <td mat-cell *matCellDef="let item">{{ item.shortage }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let item">
+                  <mat-chip-set>
+                    <mat-chip class="low-stock-badge">
+                      <mat-icon matChipAvatar>warning</mat-icon>
+                      Low Stock
+                    </mat-chip>
+                  </mat-chip-set>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="quick-actions-section">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+          <a mat-raised-button color="primary" routerLink="/items/new" class="action-card">
+            <mat-icon>add_box</mat-icon>
+            <span>Add Item</span>
+          </a>
+          <a mat-raised-button color="primary" routerLink="/warehouses/new" class="action-card">
+            <mat-icon>add_location</mat-icon>
+            <span>Add Warehouse</span>
+          </a>
+          <a mat-raised-button color="accent" routerLink="/receipts/new" class="action-card">
+            <mat-icon>download</mat-icon>
+            <span>Record Receipt</span>
+          </a>
+          <a mat-raised-button color="accent" routerLink="/issues/new" class="action-card">
+            <mat-icon>upload</mat-icon>
+            <span>Record Issue</span>
+          </a>
+          <a mat-raised-button routerLink="/transfers/new" class="action-card">
+            <mat-icon>swap_horiz</mat-icon>
+            <span>Create Transfer</span>
+          </a>
+          <a mat-raised-button routerLink="/inventory" class="action-card">
+            <mat-icon>storage</mat-icon>
+            <span>View Inventory</span>
+          </a>
+        </div>
+      </section>
+    }
+  }
+</div>

@@ -57,7 +57,7 @@ A complete warehouse inventory management system built with **Spring Boot REST A
 ### Prerequisites
 | Tool | Version | Install |
 |------|---------|---------|
-| Java | 21 LTS | [Oracle JDK](https://www.oracle.com/java/technologies/downloads/) / [Eclipse Temurin](https://adoptium.net/) |
+| Java | 17 LTS | [Oracle JDK](https://www.oracle.com/java/technologies/downloads/) / [Eclipse Temurin](https://adoptium.net/) |
 | Maven | 3.9+ | Included as wrapper (`./mvnw`) |
 | MySQL | 8.0 | [Download](https://dev.mysql.com/downloads/) or use Docker |
 | Node.js | 20+ | [Download](https://nodejs.org/) |
@@ -69,11 +69,13 @@ A complete warehouse inventory management system built with **Spring Boot REST A
 git clone https://github.com/lochangowda10/skill-lab.git
 cd skill-lab
 
+# Copy .env.example to .env and set MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD
+
 # Start all services
 docker-compose up -d
 
 # Services:
-# - MySQL:     localhost:3306 (db: warehouse_inventory, user: root, pass: root)
+# - MySQL:     localhost:3307 (db: warehouse_inventory, user: warehouse_user)
 # - Backend:   localhost:8080/api
 # - Frontend:  localhost:4200
 ```
@@ -82,7 +84,7 @@ docker-compose up -d
 
 **1. Database**
 ```bash
-# Start MySQL only
+# Copy .env.example to .env and set both passwords before starting MySQL
 docker-compose up -d mysql
 
 # Or use local MySQL and update backend/src/main/resources/application.yml
@@ -91,6 +93,7 @@ docker-compose up -d mysql
 **2. Backend**
 ```bash
 cd backend
+# Set MYSQL_PASSWORD in this shell to the value configured in .env
 ./mvnw spring-boot:run
 # Runs on http://localhost:8080/api
 # Swagger UI: http://localhost:8080/api/swagger-ui.html
@@ -123,7 +126,7 @@ skill-lab/
 │   │   └── config/                   # Configuration Classes
 │   ├── src/main/resources/
 │   │   ├── application.yml           # Configuration
-│   │   └── db/migration/             # Flyway Migrations (V1, V2)
+│   │   └── db/migration/             # Flyway Migrations (V1-V3)
 │   ├── pom.xml                       # Maven Dependencies
 │   └── Dockerfile                    # Backend Container
 │
@@ -320,7 +323,7 @@ See [TEAM_ASSIGNMENTS.md](TEAM_ASSIGNMENTS.md) for detailed workflow.
 - [x] MySQL Schema with PK/FK, Unique Constraints, ER Diagram
 - [x] CRUD for all 5 entities with business rule validation
 - [x] Stock balance calculation (backend-driven, not user-editable)
-- [x] Flyway Migrations (V1 Schema, V2 Sample Data)
+- [x] Flyway Migrations (V1 Schema, V2 Sample Data, V3 Stock Balance View)
 - [x] Docker Compose for MySQL + Backend + Frontend
 - [x] Angular 18 + Material project structure
 - [x] Team assignments documented

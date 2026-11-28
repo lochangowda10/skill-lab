@@ -33,7 +33,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loading = signal(true);
   error = signal<string | null>(null);
 
-  displayedColumns = ['itemCode', 'itemName', 'warehouseName', 'quantityOnHand', 'reorderLevel', 'status'];
+  displayedColumns = ['itemCode', 'itemName', 'warehouseName', 'currentStock', 'reorderLevel', 'shortage', 'status'];
 
   constructor(private inventoryService: InventoryService) {}
 
@@ -83,7 +83,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       { label: 'Issues', value: this.stats()?.totalIssues ?? 0, icon: 'inventory', color: 'accent' },
       { label: 'Transfers', value: this.stats()?.totalTransfers ?? 0, icon: 'swap_horiz', color: 'primary' },
       { label: 'Pending Transfers', value: this.stats()?.pendingTransfers ?? 0, icon: 'hourglass_empty', color: 'warn' },
-      { label: 'Low Stock Items', value: this.stats()?.lowStockCount ?? 0, icon: 'warning', color: 'warn' }
+      { label: 'Low Stock Items', value: this.stats()?.lowStockItems ?? 0, icon: 'warning', color: 'warn' }
     ];
   }
 }

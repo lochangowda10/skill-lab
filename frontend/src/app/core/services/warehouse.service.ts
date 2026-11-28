@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Warehouse } from '../../shared/models/warehouse.model';
 import { SearchParams, PaginatedResponse, Pageable } from '../../shared/models';
+import { ListResponse, normalizeListResponse } from '../utils/paginated-response';
 
 @Injectable({
   providedIn: 'root'
@@ -31,7 +32,8 @@ export class WarehouseService {
         }
       });
     }
-    return this.http.get<PaginatedResponse<Warehouse>>(this.apiUrl, { params }).pipe(
+    return this.http.get<ListResponse<Warehouse>>(this.apiUrl, { params }).pipe(
+      map(response => normalizeListResponse(response, pageable, filters)),
       catchError(this.handleError)
     );
   }
@@ -46,15 +48,15 @@ export class WarehouseService {
         }
       });
     }
-    return this.http.get<PaginatedResponse<Warehouse>>(`${this.apiUrl}/active`, { params }).pipe(
+    return this.http.get<ListResponse<Warehouse>>(`${this.apiUrl}/active`, { params }).pipe(
+      map(response => normalizeListResponse(response, undefined, filters)),
       catchError(this.handleError)
     );
   }
 
   search(term: string): Observable<Warehouse[]> {
-    const params = new HttpParams().set('search', term);
-    return this.http.get<Warehouse[]>(`${this.apiUrl}/search`, { params }).pipe(
-      catchError(this.handleError)
+    return this.getAll(undefined, { search: term }).pipe(
+      map(response => response.content)
     );
   }
 

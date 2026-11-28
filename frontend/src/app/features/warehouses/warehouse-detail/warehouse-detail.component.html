@@ -1,0 +1,80 @@
+<div class="warehouse-detail-container">
+  <div class="page-header">
+    <h1 class="page-title">Warehouse Details</h1>
+    <div class="page-actions">
+      <button mat-button (click)="onBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to List
+      </button>
+      <button mat-raised-button color="primary" (click)="onEdit()">
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="true" message="Loading warehouse..." />
+  } @else if (error()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-raised-button color="primary" (click)="loadWarehouse(warehouseId!)">Retry</button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (warehouse()) {
+    <div class="detail-grid">
+      <mat-card class="detail-card main-info">
+        <mat-card-header>
+          <mat-card-title>{{ warehouse()!.warehouseName }}</mat-card-title>
+          <mat-card-subtitle>{{ warehouse()!.warehouseCode }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Address</span>
+              <span class="field-value">{{ warehouse()!.address || 'Not specified' }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">City</span>
+              <span class="field-value">{{ warehouse()!.city || 'Not specified' }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Contact Person</span>
+              <span class="field-value">{{ warehouse()!.contactPerson || 'Not specified' }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Status</span>
+              <span class="field-value">
+                <mat-chip-set>
+                  <mat-chip [class]="warehouse()!.active ? 'status-active' : 'status-inactive'">
+                    {{ warehouse()!.active ? 'Active' : 'Inactive' }}
+                  </mat-chip>
+                </mat-chip-set>
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="detail-card timestamps">
+        <mat-card-header>
+          <mat-card-title>Timestamps</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Created At</span>
+              <span class="field-value">{{ formatDate(warehouse()!.createdAt) }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Updated At</span>
+              <span class="field-value">{{ formatDate(warehouse()!.updatedAt) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

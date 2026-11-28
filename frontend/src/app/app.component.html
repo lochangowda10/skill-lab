@@ -1,0 +1,6 @@
+<app-navbar />
+<main class="main-content">
+  <router-outlet />
+</main>
+
+<app-loading-spinner [overlay]="loadingService.loading()" [message]="'Loading...'" />

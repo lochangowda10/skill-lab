@@ -1,0 +1,41 @@
+<mat-toolbar color="primary" class="navbar">
+  <button mat-icon-button class="menu-button" aria-label="Menu">
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <span class="app-title" routerLink="/dashboard">
+    <mat-icon>warehouse</mat-icon>
+    Warehouse Inventory
+  </span>
+
+  <nav class="nav-links">
+    @for (item of menuItems; track item.route) {
+      <a mat-button [routerLink]="item.route" routerLinkActive="active" class="nav-link">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+
+  <span class="spacer"></span>
+
+  <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="User menu">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+
+  <mat-menu #userMenu="matMenu">
+    <button mat-menu-item>
+      <mat-icon>person</mat-icon>
+      Profile
+    </button>
+    <button mat-menu-item>
+      <mat-icon>settings</mat-icon>
+      Settings
+    </button>
+    <mat-divider></mat-divider>
+    <button mat-menu-item>
+      <mat-icon>logout</mat-icon>
+      Logout
+    </button>
+  </mat-menu>
+</mat-toolbar>

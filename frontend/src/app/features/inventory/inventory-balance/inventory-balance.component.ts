@@ -39,7 +39,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 export class InventoryBalanceComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
-  displayedColumns = ['itemCode', 'itemName', 'warehouseName', 'quantityOnHand', 'quantityReserved', 'quantityAvailable', 'reorderLevel', 'status'];
+  displayedColumns = ['itemCode', 'itemName', 'warehouseName', 'currentStock', 'totalReceipts', 'totalIssues', 'totalTransfersIn', 'totalTransfersOut', 'reorderLevel', 'status'];
   dataSource = signal<InventoryBalance[]>([]);
 
   loading = signal(false);
@@ -122,9 +122,9 @@ export class InventoryBalanceComponent implements OnInit, OnDestroy {
   }
 
   getStockStatus(balance: InventoryBalance): { class: string; label: string } {
-    if (balance.quantityAvailable <= 0) {
+    if (balance.currentStock <= 0) {
       return { class: 'status-out-of-stock', label: 'Out of Stock' };
-    } else if (balance.quantityAvailable <= balance.reorderLevel) {
+    } else if (balance.isLowStock) {
       return { class: 'status-low-stock', label: 'Low Stock' };
     }
     return { class: 'status-in-stock', label: 'In Stock' };

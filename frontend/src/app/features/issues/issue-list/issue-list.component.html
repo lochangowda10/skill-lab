@@ -1,0 +1,98 @@
+<div class="issue-list-container">
+  <div class="page-header">
+    <h1 class="page-title">Stock Issues</h1>
+    <div class="page-actions">
+      <button mat-raised-button color="primary" (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+        New Issue
+      </button>
+    </div>
+  </div>
+
+  <div class="search-filter-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search issues</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Search by number, item, issued to...">
+      <mat-icon matPrefix>search</mat-icon>
+      @if (searchControl.value) {
+        <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="false" message="Loading issues..." />
+  }
+
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource()" matSort (matSortChange)="onSortChange($event)" class="issue-table">
+      <ng-container matColumnDef="issueNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Issue #</th>
+        <td mat-cell *matCellDef="let issue">{{ issue.issueNumber }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="itemName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
+        <td mat-cell *matCellDef="let issue">{{ issue.item?.itemName || issue.itemId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="warehouseName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Warehouse</th>
+        <td mat-cell *matCellDef="let issue">{{ issue.warehouse?.warehouseName || issue.warehouseId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+        <td mat-cell *matCellDef="let issue">{{ issue.quantity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="issueDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let issue">{{ formatDate(issue.issueDate) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="issuedTo">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Issued To</th>
+        <td mat-cell *matCellDef="let issue">{{ issue.issuedTo || '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let issue">
+          <button mat-icon-button [matTooltip]="'View'" (click)="onView(issue)" aria-label="View issue">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Edit'" (click)="onEdit(issue)" aria-label="Edit issue">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Delete'" (click)="onDelete(issue)" aria-label="Delete issue" color="warn">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    @if (!loading() && dataSource().length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory</mat-icon>
+        <p>No issues found</p>
+        <button mat-raised-button color="primary" (click)="onCreate()">Create first issue</button>
+      </div>
+    }
+  </div>
+
+  <mat-paginator
+    [length]="totalItems()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[5, 10, 25, 50, 100]"
+    [showFirstLastButtons]="true"
+    (page)="onPageChange($event)"
+    aria-label="Select page">
+  </mat-paginator>
+</div>

@@ -1,0 +1,82 @@
+<div class="issue-detail-container">
+  <div class="page-header">
+    <h1 class="page-title">Issue Details</h1>
+    <div class="page-actions">
+      <button mat-button (click)="onBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to List
+      </button>
+      <button mat-raised-button color="primary" (click)="onEdit()">
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="true" message="Loading issue..." />
+  } @else if (error()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-raised-button color="primary" (click)="loadIssue(issueId!)">Retry</button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (issue()) {
+    <div class="detail-grid">
+      <mat-card class="detail-card main-info">
+        <mat-card-header>
+          <mat-card-title>Issue #{{ issue()!.issueNumber }}</mat-card-title>
+          <mat-card-subtitle>{{ issue()!.item?.itemName || 'Item ID: ' + issue()!.itemId }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Warehouse</span>
+              <span class="field-value">{{ issue()!.warehouse?.warehouseName || 'Warehouse ID: ' + issue()!.warehouseId }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Quantity</span>
+              <span class="field-value">{{ issue()!.quantity }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Issue Date</span>
+              <span class="field-value">{{ formatDate(issue()!.issueDate) }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Issued To</span>
+              <span class="field-value">{{ issue()!.issuedTo }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Purpose</span>
+              <span class="field-value">{{ issue()!.purpose }}</span>
+            </div>
+            <div class="detail-field full-width">
+              <span class="field-label">Remarks</span>
+              <span class="field-value">{{ issue()!.remarks || 'No remarks' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="detail-card timestamps">
+        <mat-card-header>
+          <mat-card-title>Timestamps</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Created At</span>
+              <span class="field-value">{{ formatDate(issue()!.createdAt) }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Updated At</span>
+              <span class="field-value">{{ formatDate(issue()!.updatedAt) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

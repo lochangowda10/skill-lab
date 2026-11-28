@@ -1,6 +1,7 @@
 package com.warehouse.inventory.controller;
 
 import com.warehouse.inventory.dto.ItemDTO;
+import com.warehouse.inventory.dto.PageResponseDTO;
 import com.warehouse.inventory.service.ItemService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,9 +19,19 @@ public class ItemController {
     private final ItemService itemService;
 
     @GetMapping
-    public ResponseEntity<List<ItemDTO>> getAllItems(@RequestParam(required = false) String search) {
+    public ResponseEntity<?> getAllItems(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String sort) {
         if (search != null && !search.isBlank()) {
+            if (page >= 0 && size > 0) {
+                return ResponseEntity.ok(itemService.searchItems(search, page, size, sort));
+            }
             return ResponseEntity.ok(itemService.searchItems(search));
+        }
+        if (page >= 0 && size > 0) {
+            return ResponseEntity.ok(itemService.getAllItems(page, size, sort));
         }
         return ResponseEntity.ok(itemService.getAllItems());
     }
@@ -38,6 +49,15 @@ public class ItemController {
     @GetMapping("/code/{code}")
     public ResponseEntity<ItemDTO> getItemByCode(@PathVariable String code) {
         return ResponseEntity.ok(itemService.getItemByCode(code));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<PageResponseDTO<ItemDTO>> searchItemsPaginated(
+            @RequestParam String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String sort) {
+        return ResponseEntity.ok(itemService.searchItems(q, page, size, sort));
     }
 
     @PostMapping

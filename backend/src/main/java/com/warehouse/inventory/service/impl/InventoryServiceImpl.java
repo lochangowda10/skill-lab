@@ -79,7 +79,7 @@ public class InventoryServiceImpl implements InventoryService {
 
         for (Item item : items) {
             BigDecimal currentStock = calculateStock(item.getItemId(), warehouseId);
-            if (currentStock.compareTo(BigDecimal.valueOf(item.getReorderLevel())) <= 0 && currentStock.compareTo(BigDecimal.ZERO) > 0) {
+            if (currentStock.compareTo(BigDecimal.valueOf(item.getReorderLevel())) <= 0) {
                 lowStockItems.add(LowStockItemDTO.builder()
                         .itemId(item.getItemId())
                         .itemCode(item.getItemCode())
@@ -97,6 +97,15 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
+    public List<LowStockItemDTO> getLowStockItems() {
+        List<LowStockItemDTO> allLowStock = new ArrayList<>();
+        for (Warehouse warehouse : warehouseRepository.findByActiveTrue()) {
+            allLowStock.addAll(getLowStockItems(warehouse.getWarehouseId()));
+        }
+        return allLowStock;
+    }
+
+    @Override
     public DashboardStatsDTO getDashboardStats() {
         long totalItems = itemRepository.countByActiveTrue();
         long totalWarehouses = warehouseRepository.countByActiveTrue();
@@ -105,10 +114,7 @@ public class InventoryServiceImpl implements InventoryService {
         long totalTransfers = transferRepository.count();
         long pendingTransfers = transferRepository.countByStatus(StockTransfer.TransferStatus.PENDING);
 
-        List<LowStockItemDTO> allLowStock = new ArrayList<>();
-        for (Warehouse w : warehouseRepository.findByActiveTrue()) {
-            allLowStock.addAll(getLowStockItems(w.getWarehouseId()));
-        }
+        List<LowStockItemDTO> allLowStock = getLowStockItems();
 
         return DashboardStatsDTO.builder()
                 .totalItems(totalItems)

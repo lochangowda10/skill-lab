@@ -1,0 +1,103 @@
+<div class="transfer-detail-container">
+  <div class="page-header">
+    <h1 class="page-title">Transfer Details</h1>
+    <div class="page-actions">
+      <button mat-button (click)="onBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to List
+      </button>
+      @if (transfer()) {
+        <button mat-raised-button color="primary" (click)="onEdit()">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+        @if (canComplete()) {
+          <button mat-raised-button color="accent" (click)="onComplete()">
+            <mat-icon>check_circle</mat-icon>
+            Complete Transfer
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="true" message="Loading transfer..." />
+  } @else if (error()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-raised-button color="primary" (click)="loadTransfer(transferId!)">Retry</button>
+      </mat-card-content>
+    </mat-card>
+  } @else if (transfer()) {
+    <div class="detail-grid">
+      <mat-card class="detail-card main-info">
+        <mat-card-header>
+          <mat-card-title>Transfer #{{ transfer()!.transferNumber }}</mat-card-title>
+          <mat-card-subtitle>
+            <mat-chip-set>
+              <mat-chip [class]="getStatusClass(transfer()!.status)">
+                <mat-icon matChipAvatar>{{ getStatusIcon(transfer()!.status) }}</mat-icon>
+                {{ transfer()!.status }}
+              </mat-chip>
+            </mat-chip-set>
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Item</span>
+              <span class="field-value">{{ transfer()!.item?.itemName || 'Item ID: ' + transfer()!.itemId }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">From Warehouse</span>
+              <span class="field-value">{{ transfer()!.fromWarehouse?.warehouseName || 'Warehouse ID: ' + transfer()!.fromWarehouseId }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">To Warehouse</span>
+              <span class="field-value">{{ transfer()!.toWarehouse?.warehouseName || 'Warehouse ID: ' + transfer()!.toWarehouseId }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Quantity</span>
+              <span class="field-value">{{ transfer()!.quantity }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Transfer Date</span>
+              <span class="field-value">{{ formatDate(transfer()!.transferDate) }}</span>
+            </div>
+            <div class="detail-field full-width">
+              <span class="field-label">Remarks</span>
+              <span class="field-value">{{ transfer()!.remarks || 'No remarks' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="detail-card timestamps">
+        <mat-card-header>
+          <mat-card-title>Timestamps</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="detail-fields">
+            <div class="detail-field">
+              <span class="field-label">Created At</span>
+              <span class="field-value">{{ formatDate(transfer()!.createdAt) }}</span>
+            </div>
+            <div class="detail-field">
+              <span class="field-label">Updated At</span>
+              <span class="field-value">{{ formatDate(transfer()!.updatedAt) }}</span>
+            </div>
+            @if (transfer()!.completedAt) {
+              <div class="detail-field">
+                <span class="field-label">Completed At</span>
+                <span class="field-value">{{ formatDate(transfer()!.completedAt) }}</span>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</div>

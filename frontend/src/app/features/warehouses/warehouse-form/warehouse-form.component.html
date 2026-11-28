@@ -1,0 +1,103 @@
+<div class="warehouse-form-container">
+  <div class="page-header">
+    <h1 class="page-title">{{ isEditMode() ? 'Edit Warehouse' : 'Create New Warehouse' }}</h1>
+    <div class="page-actions">
+      <button mat-button (click)="onCancel()">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="true" message="Loading warehouse..." />
+  } @else {
+    <mat-card class="form-card">
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="warehouse-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field-full">
+              <mat-label>Warehouse Code *</mat-label>
+              <input matInput formControlName="warehouseCode" placeholder="e.g., WH-001" maxlength="20">
+              <mat-icon matPrefix>label</mat-icon>
+              @if (form.get('warehouseCode')?.hasError('required') && form.get('warehouseCode')?.touched) {
+                <mat-error>Warehouse code is required</mat-error>
+              }
+              @if (form.get('warehouseCode')?.hasError('maxlength')) {
+                <mat-error>Warehouse code must be 20 characters or less</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="form-field-full">
+            <mat-label>Warehouse Name *</mat-label>
+            <input matInput formControlName="warehouseName" placeholder="Enter warehouse name" maxlength="100">
+            <mat-icon matPrefix>warehouse</mat-icon>
+            @if (form.get('warehouseName')?.hasError('required') && form.get('warehouseName')?.touched) {
+              <mat-error>Warehouse name is required</mat-error>
+            }
+            @if (form.get('warehouseName')?.hasError('maxlength')) {
+              <mat-error>Warehouse name must be 100 characters or less</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field-full">
+              <mat-label>City</mat-label>
+              <input matInput formControlName="city" placeholder="City" maxlength="50">
+              <mat-icon matPrefix>location_city</mat-icon>
+              @if (form.get('city')?.hasError('maxlength')) {
+                <mat-error>City must be 50 characters or less</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="form-field-full">
+            <mat-label>Address</mat-label>
+            <textarea matInput formControlName="address" placeholder="Full address" maxlength="200" rows="3"></textarea>
+            <mat-icon matPrefix>home</mat-icon>
+            @if (form.get('address')?.hasError('maxlength')) {
+              <mat-error>Address must be 200 characters or less</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field-full">
+            <mat-label>Contact Person</mat-label>
+            <input matInput formControlName="contactPerson" placeholder="Contact person name" maxlength="100">
+            <mat-icon matPrefix>person</mat-icon>
+            @if (form.get('contactPerson')?.hasError('maxlength')) {
+              <mat-error>Contact person must be 100 characters or less</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field-full">
+              <mat-checkbox formControlName="active">Active</mat-checkbox>
+            </mat-form-field>
+          </div>
+
+          <div class="form-actions">
+            <button mat-button type="button" (click)="onCancel()">
+              <mat-icon>close</mat-icon>
+              Cancel
+            </button>
+            <button mat-raised-button color="primary" type="submit" [disabled]="saving()">
+              <mat-spinner *ngIf="saving()" diameter="20"></mat-spinner>
+              <mat-icon *ngIf="!saving()">{{ isEditMode() ? 'save' : 'add' }}</mat-icon>
+              {{ saving() ? 'Saving...' : (isEditMode() ? 'Update' : 'Create') }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (error()) {
+    <mat-card class="error-card" appearance="outlined">
+      <mat-card-content>
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error() }}</p>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

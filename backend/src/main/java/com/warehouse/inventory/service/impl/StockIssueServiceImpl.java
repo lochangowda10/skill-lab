@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -108,7 +109,12 @@ public class StockIssueServiceImpl implements StockIssueService {
 
         // Check stock availability (excluding current issue)
         java.math.BigDecimal currentIssueQty = issue.getQuantity();
-        java.math.BigDecimal availableStock = calculateAvailableStock(item.getItemId(), warehouse.getWarehouseId()).add(currentIssueQty);
+        boolean sameStockPosition = Objects.equals(issue.getItem().getItemId(), item.getItemId())
+                && Objects.equals(issue.getWarehouse().getWarehouseId(), warehouse.getWarehouseId());
+        java.math.BigDecimal availableStock = calculateAvailableStock(item.getItemId(), warehouse.getWarehouseId());
+        if (sameStockPosition) {
+            availableStock = availableStock.add(currentIssueQty);
+        }
         if (dto.getQuantity().compareTo(availableStock) > 0) {
             throw new com.warehouse.inventory.exception.BusinessRuleException("Insufficient stock. Available: " + availableStock + ", Requested: " + dto.getQuantity());
         }

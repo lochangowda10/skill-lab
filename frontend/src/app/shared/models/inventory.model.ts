@@ -4,10 +4,14 @@ export interface InventoryBalance {
   itemName: string;
   warehouseId: number;
   warehouseName: string;
-  quantityOnHand: number;
-  quantityReserved: number;
-  quantityAvailable: number;
+  unit: string;
+  totalReceipts: number;
+  totalIssues: number;
+  totalTransfersIn: number;
+  totalTransfersOut: number;
+  currentStock: number;
   reorderLevel: number;
+  isLowStock: boolean;
 }
 
 export interface LowStockItem {
@@ -15,9 +19,11 @@ export interface LowStockItem {
   itemCode: string;
   itemName: string;
   warehouseId: number;
+  warehouseCode: string;
   warehouseName: string;
-  quantityOnHand: number;
+  currentStock: number;
   reorderLevel: number;
+  shortage: number;
 }
 
 export interface DashboardStats {
@@ -27,5 +33,6 @@ export interface DashboardStats {
   totalIssues: number;
   totalTransfers: number;
   pendingTransfers: number;
-  lowStockCount: number;
+  lowStockItems: number;
+  totalStockValue: number;
 }

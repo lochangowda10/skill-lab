@@ -11,8 +11,8 @@ spring:
       on-profile: docker
   datasource:
     url: jdbc:mysql://mysql:3306/warehouse_inventory?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: root
-    password: root
+    username: ${MYSQL_USER:warehouse_user}
+    password: ${MYSQL_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 20

@@ -13,7 +13,7 @@
 
 ## Module Ownership
 
-### Backend (Spring Boot - Java 21)
+### Backend (Spring Boot - Java 17)
 - **Lochan**: `Item`, `Warehouse`, `StockReceipt`, `StockIssue`, `StockTransfer` entities & repositories
 - **Lochan**: `InventoryService` (stock balance calculations, low-stock alerts)
 - **Lochan**: All REST Controllers (`/api/items`, `/api/warehouses`, `/api/stock-receipts`, `/api/stock-issues`, `/api/stock-transfers`, `/api/inventory`)
@@ -89,7 +89,7 @@ Closes #1
 ## Development Setup
 
 ### Prerequisites
-- Java 21
+- Java 17
 - Node.js 20+ & npm
 - Angular CLI 18+ (`npm install -g @angular/cli`)
 - Docker & Docker Compose
@@ -114,7 +114,8 @@ ng serve
 ### Database (Docker)
 ```bash
 docker-compose up -d mysql
-# MySQL on localhost:3306, db: warehouse_inventory, user: root, pass: root
+# MySQL on localhost:3307, db: warehouse_inventory, user: warehouse_user
+# Configure MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD in an untracked .env file before starting Docker.
 ```
 
 ---

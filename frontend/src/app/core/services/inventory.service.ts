@@ -34,7 +34,7 @@ export class InventoryService {
   }
 
   getDashboardStats(): Observable<DashboardStats> {
-    return this.http.get<DashboardStats>(`${this.apiUrl}/dashboard-stats`).pipe(
+    return this.http.get<DashboardStats>(`${this.apiUrl}/dashboard`).pipe(
       catchError(this.handleError)
     );
   }

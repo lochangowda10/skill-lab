@@ -54,7 +54,7 @@ export class IssueFormComponent implements OnInit, OnDestroy {
   itemsLoading = signal(false);
   warehousesLoading = signal(false);
 
-  availableStock = signal<number | null>(null);
+  currentStock = signal<number | null>(null);
   stockLoading = signal(false);
   stockWarning = signal<string | null>(null);
 
@@ -154,11 +154,11 @@ export class IssueFormComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (balances: InventoryBalance[]) => {
             const balance = balances.find(b => b.itemId === itemId);
-            this.availableStock.set(balance ? balance.quantityAvailable : 0);
+            this.currentStock.set(balance ? balance.currentStock : 0);
 
             const requestedQty = this.form.get('quantity')?.value || 0;
-            if (balance && requestedQty > balance.quantityAvailable) {
-              this.stockWarning.set(`Warning: Only ${balance.quantityAvailable} units available in stock. Requested: ${requestedQty}`);
+            if (balance && requestedQty > balance.currentStock) {
+              this.stockWarning.set(`Warning: Only ${balance.currentStock} units currently in stock. Requested: ${requestedQty}`);
             } else if (!balance) {
               this.stockWarning.set('Warning: No stock available for this item in the selected warehouse.');
             }
@@ -166,11 +166,11 @@ export class IssueFormComponent implements OnInit, OnDestroy {
           },
           error: () => {
             this.stockLoading.set(false);
-            this.availableStock.set(null);
+            this.currentStock.set(null);
           }
         });
     } else {
-      this.availableStock.set(null);
+      this.currentStock.set(null);
       this.stockWarning.set(null);
     }
   }

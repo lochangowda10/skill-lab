@@ -1,0 +1,22 @@
+@if (overlay()) {
+  <div class="loading-overlay">
+    <div class="loading-container">
+      <mat-progress-spinner
+        [diameter]="diameter()"
+        [mode]="mode()"
+        [value]="value()"
+        [color]="color()"
+      ></mat-progress-spinner>
+      <p class="loading-message">{{ message() }}</p>
+    </div>
+  </div>
+} @else {
+  <div class="loading-inline">
+    <mat-progress-spinner
+      [diameter]="diameter()"
+      [mode]="mode()"
+      [value]="value()"
+      [color]="color()"
+    ></mat-progress-spinner>
+  </div>
+}

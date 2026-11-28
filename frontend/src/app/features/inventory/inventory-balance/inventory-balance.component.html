@@ -1,0 +1,126 @@
+<div class="inventory-balance-container">
+  <div class="page-header">
+    <h1 class="page-title">Inventory Balances</h1>
+    <div class="page-actions">
+      <button mat-raised-button color="primary" (click)="onRefresh()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="search-filter-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search items</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Search by item code, name...">
+      <mat-icon matPrefix>search</mat-icon>
+      @if (searchControl.value) {
+        <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Warehouse</mat-label>
+      <mat-select [formControl]="warehouseFilter">
+        <mat-option value="">All Warehouses</mat-option>
+        @for (warehouse of warehouses(); track warehouse.warehouseId) {
+          <mat-option [value]="warehouse.warehouseId">{{ warehouse.warehouseCode }} - {{ warehouse.warehouseName }}</mat-option>
+        }
+      </mat-select>
+      <mat-icon matPrefix>warehouse</mat-icon>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="false" message="Loading inventory..." />
+  }
+
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource()" class="inventory-table">
+      <ng-container matColumnDef="itemCode">
+        <th mat-header-cell *matHeaderCellDef>Item Code</th>
+        <td mat-cell *matCellDef="let balance">{{ balance.itemCode }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="itemName">
+        <th mat-header-cell *matHeaderCellDef>Item Name</th>
+        <td mat-cell *matCellDef="let balance">{{ balance.itemName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="warehouseName">
+        <th mat-header-cell *matHeaderCellDef>Warehouse</th>
+        <td mat-cell *matCellDef="let balance">{{ balance.warehouseName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="currentStock">
+        <th mat-header-cell *matHeaderCellDef>Current Stock</th>
+        <td mat-cell *matCellDef="let balance">{{ formatNumber(balance.currentStock) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalReceipts">
+        <th mat-header-cell *matHeaderCellDef>Total Receipts</th>
+        <td mat-cell *matCellDef="let balance">{{ formatNumber(balance.totalReceipts) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalIssues">
+        <th mat-header-cell *matHeaderCellDef>Total Issues</th>
+        <td mat-cell *matCellDef="let balance">{{ formatNumber(balance.totalIssues) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalTransfersIn">
+        <th mat-header-cell *matHeaderCellDef>Transfers In</th>
+        <td mat-cell *matCellDef="let balance">{{ formatNumber(balance.totalTransfersIn) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalTransfersOut">
+        <th mat-header-cell *matHeaderCellDef>Transfers Out</th>
+        <td mat-cell *matCellDef="let balance">{{ formatNumber(balance.totalTransfersOut) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="reorderLevel">
+        <th mat-header-cell *matHeaderCellDef>Reorder Level</th>
+        <td mat-cell *matCellDef="let balance">{{ formatNumber(balance.reorderLevel) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let balance">
+          @if (balance.currentStock <= 0) {
+            <mat-chip-set>
+              <mat-chip class="status-out-of-stock">
+                <mat-icon matChipAvatar>block</mat-icon>
+                Out of Stock
+              </mat-chip>
+            </mat-chip-set>
+          } @else if (balance.isLowStock) {
+            <mat-chip-set>
+              <mat-chip class="status-low-stock">
+                <mat-icon matChipAvatar>warning</mat-icon>
+                Low Stock
+              </mat-chip>
+            </mat-chip-set>
+          } @else {
+            <mat-chip-set>
+              <mat-chip class="status-in-stock">
+                <mat-icon matChipAvatar>check_circle</mat-icon>
+                In Stock
+              </mat-chip>
+            </mat-chip-set>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    @if (!loading() && dataSource().length === 0) {
+      <div class="empty-state">
+        <mat-icon>storage</mat-icon>
+        <p>No inventory balances found</p>
+      </div>
+    }
+  </div>
+</div>

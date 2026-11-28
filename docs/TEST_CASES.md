@@ -8,9 +8,9 @@
 ---
 
 ## Test Environment
-- **Backend:** Spring Boot 3.2.5 on Java 21 | `http://localhost:8080/api`
+- **Backend:** Spring Boot 3.2.5 on Java 17 | `http://localhost:8080/api`
 - **Frontend:** Angular 18 | `http://localhost:4200`
-- **Database:** MySQL 8.0 (Docker) | `localhost:3306`
+- **Database:** MySQL 8.0 (Docker) | `localhost:3307`
 - **API Testing:** Postman Collection (`docs/postman_collection.json`)
 
 ---
@@ -133,7 +133,7 @@
 | DB-005 | Check Constraints | `DESCRIBE stock_transfers` | status CHECK, whs CHECK | ☐ |
 | DB-006 | Sample Data Loaded | `SELECT COUNT(*) FROM items` | ≥10 rows | ☐ |
 | DB-007 | View Works | `SELECT * FROM v_stock_balances` | Returns calculated balances | ☐ |
-| DB-008 | Flyway History | `SELECT * FROM flyway_schema_history` | 2 migrations (V1, V2) | ☐ |
+| DB-008 | Flyway History | `SELECT * FROM flyway_schema_history` | 3 migrations (V1-V3) | ☐ |
 
 ---
 

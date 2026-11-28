@@ -9,6 +9,7 @@ public interface InventoryService {
     List<InventoryBalanceDTO> getStockBalances(Long warehouseId);
     List<InventoryBalanceDTO> getAllStockBalances();
     List<LowStockItemDTO> getLowStockItems(Long warehouseId);
+    List<LowStockItemDTO> getLowStockItems();
     DashboardStatsDTO getDashboardStats();
     List<InventoryBalanceDTO> getStockBalanceByItem(Long itemId);
 }

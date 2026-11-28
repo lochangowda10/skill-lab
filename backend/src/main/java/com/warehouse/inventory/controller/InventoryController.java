@@ -37,10 +37,7 @@ public class InventoryController {
         if (warehouseId != null) {
             return ResponseEntity.ok(inventoryService.getLowStockItems(warehouseId));
         }
-        // Return all low stock items across warehouses
-        List<LowStockItemDTO> allLowStock = new java.util.ArrayList<>();
-        // This would need a method to get all low stock - for now return empty
-        return ResponseEntity.ok(allLowStock);
+        return ResponseEntity.ok(inventoryService.getLowStockItems());
     }
 
     @GetMapping("/dashboard")

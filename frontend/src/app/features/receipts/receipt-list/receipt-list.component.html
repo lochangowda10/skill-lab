@@ -1,0 +1,98 @@
+<div class="receipt-list-container">
+  <div class="page-header">
+    <h1 class="page-title">Stock Receipts</h1>
+    <div class="page-actions">
+      <button mat-raised-button color="primary" (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+        New Receipt
+      </button>
+    </div>
+  </div>
+
+  <div class="search-filter-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search receipts</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Search by number, item, supplier...">
+      <mat-icon matPrefix>search</mat-icon>
+      @if (searchControl.value) {
+        <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="false" message="Loading receipts..." />
+  }
+
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource()" matSort (matSortChange)="onSortChange($event)" class="receipt-table">
+      <ng-container matColumnDef="receiptNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Receipt #</th>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.receiptNumber }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="itemName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.item?.itemName || receipt.itemId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="warehouseName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Warehouse</th>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.warehouse?.warehouseName || receipt.warehouseId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.quantity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="receiptDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let receipt">{{ formatDate(receipt.receiptDate) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="supplierName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Supplier</th>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.supplierName || '-' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let receipt">
+          <button mat-icon-button [matTooltip]="'View'" (click)="onView(receipt)" aria-label="View receipt">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Edit'" (click)="onEdit(receipt)" aria-label="Edit receipt">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Delete'" (click)="onDelete(receipt)" aria-label="Delete receipt" color="warn">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    @if (!loading() && dataSource().length === 0) {
+      <div class="empty-state">
+        <mat-icon>receipt_long</mat-icon>
+        <p>No receipts found</p>
+        <button mat-raised-button color="primary" (click)="onCreate()">Create first receipt</button>
+      </div>
+    }
+  </div>
+
+  <mat-paginator
+    [length]="totalItems()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[5, 10, 25, 50, 100]"
+    [showFirstLastButtons]="true"
+    (page)="onPageChange($event)"
+    aria-label="Select page">
+  </mat-paginator>
+</div>

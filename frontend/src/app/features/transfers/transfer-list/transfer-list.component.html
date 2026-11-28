@@ -1,0 +1,124 @@
+<div class="transfer-list-container">
+  <div class="page-header">
+    <h1 class="page-title">Stock Transfers</h1>
+    <div class="page-actions">
+      <button mat-raised-button color="primary" (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+        New Transfer
+      </button>
+    </div>
+  </div>
+
+  <div class="search-filter-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Search transfers</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Search by number, item, warehouses...">
+      <mat-icon matPrefix>search</mat-icon>
+      @if (searchControl.value) {
+        <button matSuffix mat-icon-button aria-label="Clear" (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Status</mat-label>
+      <mat-select [formControl]="statusFilter">
+        <mat-option value="">All Statuses</mat-option>
+        @for (status of statusOptions; track status) {
+          <mat-option [value]="status">{{ status }}</mat-option>
+        }
+      </mat-select>
+      <mat-icon matPrefix>filter_list</mat-icon>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <app-loading-spinner [overlay]="false" message="Loading transfers..." />
+  }
+
+  <div class="table-container">
+    <table mat-table [dataSource]="dataSource()" matSort (matSortChange)="onSortChange($event)" class="transfer-table">
+      <ng-container matColumnDef="transferNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Transfer #</th>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.transferNumber }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="itemName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.item?.itemName || transfer.itemId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="fromWarehouse">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>From</th>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.fromWarehouse?.warehouseName || transfer.fromWarehouseId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="toWarehouse">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>To</th>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.toWarehouse?.warehouseName || transfer.toWarehouseId }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.quantity }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="transferDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let transfer">{{ formatDate(transfer.transferDate) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+        <td mat-cell *matCellDef="let transfer">
+          <mat-chip-set>
+            <mat-chip [class]="getStatusClass(transfer.status)">
+              <mat-icon matChipAvatar>{{ getStatusIcon(transfer.status) }}</mat-icon>
+              {{ transfer.status }}
+            </mat-chip>
+          </mat-chip-set>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let transfer">
+          <button mat-icon-button [matTooltip]="'View'" (click)="onView(transfer)" aria-label="View transfer">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Edit'" (click)="onEdit(transfer)" aria-label="Edit transfer" [disabled]="transfer.status !== 'PENDING'">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Complete'" (click)="onComplete(transfer)" aria-label="Complete transfer" color="primary" [disabled]="transfer.status !== 'PENDING'">
+            <mat-icon>check_circle</mat-icon>
+          </button>
+          <button mat-icon-button [matTooltip]="'Delete'" (click)="onDelete(transfer)" aria-label="Delete transfer" color="warn" [disabled]="transfer.status === 'COMPLETED'">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    @if (!loading() && dataSource().length === 0) {
+      <div class="empty-state">
+        <mat-icon>swap_horiz</mat-icon>
+        <p>No transfers found</p>
+        <button mat-raised-button color="primary" (click)="onCreate()">Create first transfer</button>
+      </div>
+    }
+  </div>
+
+  <mat-paginator
+    [length]="totalItems()"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[5, 10, 25, 50, 100]"
+    [showFirstLastButtons]="true"
+    (page)="onPageChange($event)"
+    aria-label="Select page">
+  </mat-paginator>
+</div>

@@ -43,6 +43,7 @@ backend/src/main/resources/application-prod.yml
 # Test Reports
 *.xml
 *.html
+!frontend/src/**/*.html
 
 # Build
 build/
