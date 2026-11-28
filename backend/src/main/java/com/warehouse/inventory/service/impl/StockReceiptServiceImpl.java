@@ -4,6 +4,7 @@ import com.warehouse.inventory.dto.StockReceiptDTO;
 import com.warehouse.inventory.entity.Item;
 import com.warehouse.inventory.entity.StockReceipt;
 import com.warehouse.inventory.entity.Warehouse;
+import com.warehouse.inventory.exception.DuplicateResourceException;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.mapper.StockReceiptMapper;
 import com.warehouse.inventory.repository.ItemRepository;
@@ -75,7 +76,7 @@ public class StockReceiptServiceImpl implements StockReceiptService {
     @Override
     public StockReceiptDTO createReceipt(StockReceiptDTO dto) {
         if (receiptRepository.existsByReceiptNumber(dto.getReceiptNumber())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Receipt number already exists: " + dto.getReceiptNumber());
+            throw new DuplicateResourceException("Receipt number already exists: " + dto.getReceiptNumber());
         }
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new ResourceNotFoundException("Item", "id", dto.getItemId()));
@@ -93,7 +94,7 @@ public class StockReceiptServiceImpl implements StockReceiptService {
                 .orElseThrow(() -> new ResourceNotFoundException("StockReceipt", "id", id));
 
         if (!receipt.getReceiptNumber().equals(dto.getReceiptNumber()) && receiptRepository.existsByReceiptNumber(dto.getReceiptNumber())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Receipt number already exists: " + dto.getReceiptNumber());
+            throw new DuplicateResourceException("Receipt number already exists: " + dto.getReceiptNumber());
         }
 
         Item item = itemRepository.findById(dto.getItemId())

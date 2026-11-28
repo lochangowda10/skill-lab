@@ -4,6 +4,7 @@ import com.warehouse.inventory.dto.StockIssueDTO;
 import com.warehouse.inventory.entity.Item;
 import com.warehouse.inventory.entity.StockIssue;
 import com.warehouse.inventory.entity.Warehouse;
+import com.warehouse.inventory.exception.DuplicateResourceException;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.mapper.StockIssueMapper;
 import com.warehouse.inventory.repository.ItemRepository;
@@ -75,7 +76,7 @@ public class StockIssueServiceImpl implements StockIssueService {
     @Override
     public StockIssueDTO createIssue(StockIssueDTO dto) {
         if (issueRepository.existsByIssueNumber(dto.getIssueNumber())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Issue number already exists: " + dto.getIssueNumber());
+            throw new DuplicateResourceException("Issue number already exists: " + dto.getIssueNumber());
         }
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new ResourceNotFoundException("Item", "id", dto.getItemId()));
@@ -99,7 +100,7 @@ public class StockIssueServiceImpl implements StockIssueService {
                 .orElseThrow(() -> new ResourceNotFoundException("StockIssue", "id", id));
 
         if (!issue.getIssueNumber().equals(dto.getIssueNumber()) && issueRepository.existsByIssueNumber(dto.getIssueNumber())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Issue number already exists: " + dto.getIssueNumber());
+            throw new DuplicateResourceException("Issue number already exists: " + dto.getIssueNumber());
         }
 
         Item item = itemRepository.findById(dto.getItemId())

@@ -5,6 +5,7 @@ import com.warehouse.inventory.entity.Item;
 import com.warehouse.inventory.entity.StockTransfer;
 import com.warehouse.inventory.entity.Warehouse;
 import com.warehouse.inventory.exception.BusinessRuleException;
+import com.warehouse.inventory.exception.DuplicateResourceException;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.mapper.StockTransferMapper;
 import com.warehouse.inventory.repository.ItemRepository;
@@ -83,7 +84,7 @@ public class StockTransferServiceImpl implements StockTransferService {
     @Override
     public StockTransferDTO createTransfer(StockTransferDTO dto) {
         if (transferRepository.existsByTransferNumber(dto.getTransferNumber())) {
-            throw new BusinessRuleException("Transfer number already exists: " + dto.getTransferNumber());
+            throw new DuplicateResourceException("Transfer number already exists: " + dto.getTransferNumber());
         }
         if (dto.getFromWarehouseId().equals(dto.getToWarehouseId())) {
             throw new BusinessRuleException("Source and destination warehouses cannot be the same");
@@ -111,7 +112,7 @@ public class StockTransferServiceImpl implements StockTransferService {
         }
 
         if (!transfer.getTransferNumber().equals(dto.getTransferNumber()) && transferRepository.existsByTransferNumber(dto.getTransferNumber())) {
-            throw new BusinessRuleException("Transfer number already exists: " + dto.getTransferNumber());
+            throw new DuplicateResourceException("Transfer number already exists: " + dto.getTransferNumber());
         }
         if (dto.getFromWarehouseId().equals(dto.getToWarehouseId())) {
             throw new BusinessRuleException("Source and destination warehouses cannot be the same");

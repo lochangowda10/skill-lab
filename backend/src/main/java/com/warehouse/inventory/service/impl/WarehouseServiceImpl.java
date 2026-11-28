@@ -2,6 +2,7 @@ package com.warehouse.inventory.service.impl;
 
 import com.warehouse.inventory.dto.WarehouseDTO;
 import com.warehouse.inventory.entity.Warehouse;
+import com.warehouse.inventory.exception.DuplicateResourceException;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.mapper.WarehouseMapper;
 import com.warehouse.inventory.repository.WarehouseRepository;
@@ -63,7 +64,7 @@ public class WarehouseServiceImpl implements WarehouseService {
     @Override
     public WarehouseDTO createWarehouse(WarehouseDTO dto) {
         if (warehouseRepository.existsByWarehouseCode(dto.getWarehouseCode())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Warehouse code already exists: " + dto.getWarehouseCode());
+            throw new DuplicateResourceException("Warehouse code already exists: " + dto.getWarehouseCode());
         }
         Warehouse warehouse = warehouseMapper.toEntity(dto);
         Warehouse saved = warehouseRepository.save(warehouse);
@@ -75,7 +76,7 @@ public class WarehouseServiceImpl implements WarehouseService {
         Warehouse warehouse = warehouseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse", "id", id));
         if (!warehouse.getWarehouseCode().equals(dto.getWarehouseCode()) && warehouseRepository.existsByWarehouseCode(dto.getWarehouseCode())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Warehouse code already exists: " + dto.getWarehouseCode());
+            throw new DuplicateResourceException("Warehouse code already exists: " + dto.getWarehouseCode());
         }
         warehouseMapper.updateEntity(warehouse, dto);
         Warehouse saved = warehouseRepository.save(warehouse);

@@ -3,6 +3,7 @@ package com.warehouse.inventory.service.impl;
 import com.warehouse.inventory.dto.ItemDTO;
 import com.warehouse.inventory.dto.PageResponseDTO;
 import com.warehouse.inventory.entity.Item;
+import com.warehouse.inventory.exception.DuplicateResourceException;
 import com.warehouse.inventory.exception.ResourceNotFoundException;
 import com.warehouse.inventory.mapper.ItemMapper;
 import com.warehouse.inventory.repository.ItemRepository;
@@ -68,7 +69,7 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public ItemDTO createItem(ItemDTO dto) {
         if (itemRepository.existsByItemCode(dto.getItemCode())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Item code already exists: " + dto.getItemCode());
+            throw new DuplicateResourceException("Item code already exists: " + dto.getItemCode());
         }
         Item item = itemMapper.toEntity(dto);
         Item saved = itemRepository.save(item);
@@ -80,7 +81,7 @@ public class ItemServiceImpl implements ItemService {
         Item item = itemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Item", "id", id));
         if (!item.getItemCode().equals(dto.getItemCode()) && itemRepository.existsByItemCode(dto.getItemCode())) {
-            throw new com.warehouse.inventory.exception.BusinessRuleException("Item code already exists: " + dto.getItemCode());
+            throw new DuplicateResourceException("Item code already exists: " + dto.getItemCode());
         }
         itemMapper.updateEntity(item, dto);
         Item saved = itemRepository.save(item);
