@@ -28,13 +28,13 @@
       <mat-card class="detail-card main-info">
         <mat-card-header>
           <mat-card-title>Issue #{{ issue()!.issueNumber }}</mat-card-title>
-          <mat-card-subtitle>{{ issue()!.item?.itemName || 'Item ID: ' + issue()!.itemId }}</mat-card-subtitle>
+          <mat-card-subtitle>{{ issue()!.itemName || issue()!.item?.itemName || ('Item ID: ' + issue()!.itemId) }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
           <div class="detail-fields">
             <div class="detail-field">
               <span class="field-label">Warehouse</span>
-              <span class="field-value">{{ issue()!.warehouse?.warehouseName || 'Warehouse ID: ' + issue()!.warehouseId }}</span>
+              <span class="field-value">{{ issue()!.warehouseName || issue()!.warehouse?.warehouseName || ('Warehouse ID: ' + issue()!.warehouseId) }}</span>
             </div>
             <div class="detail-field">
               <span class="field-label">Quantity</span>
@@ -48,13 +48,9 @@
               <span class="field-label">Issued To</span>
               <span class="field-value">{{ issue()!.issuedTo }}</span>
             </div>
-            <div class="detail-field">
+            <div class="detail-field full-width">
               <span class="field-label">Purpose</span>
               <span class="field-value">{{ issue()!.purpose }}</span>
-            </div>
-            <div class="detail-field full-width">
-              <span class="field-label">Remarks</span>
-              <span class="field-value">{{ issue()!.remarks || 'No remarks' }}</span>
             </div>
           </div>
         </mat-card-content>

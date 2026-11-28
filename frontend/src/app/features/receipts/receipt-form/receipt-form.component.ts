@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { StockReceiptService } from '../../../core/services/stock-receipt.service';
 import { ItemService } from '../../../core/services/item.service';
 import { WarehouseService } from '../../../core/services/warehouse.service';
+import { toIsoDateString } from '../../../core/utils/date-format';
 import { StockReceipt, Item, Warehouse, PaginatedResponse, SearchParams } from '../../../shared/models';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
@@ -82,16 +83,13 @@ export class ReceiptFormComponent implements OnInit, OnDestroy {
     this.maxDate = today;
 
     this.form = this.fb.group({
-      receiptNumber: ['', [Validators.required, Validators.maxLength(50)]],
+      receiptNumber: ['', [Validators.required, Validators.maxLength(30)]],
       itemId: ['', Validators.required],
       warehouseId: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
-      unitCost: [null, [Validators.min(0)]],
+      quantity: [1, [Validators.required, Validators.min(0.01)]],
       receiptDate: [today, Validators.required],
-      supplierName: ['', Validators.maxLength(100)],
-      supplierInvoiceNumber: ['', Validators.maxLength(50)],
       referenceNumber: ['', Validators.maxLength(50)],
-      remarks: ['']
+      remarks: ['', Validators.maxLength(500)]
     });
   }
 
@@ -151,10 +149,7 @@ export class ReceiptFormComponent implements OnInit, OnDestroy {
             itemId: receipt.itemId,
             warehouseId: receipt.warehouseId,
             quantity: receipt.quantity,
-            unitCost: receipt.unitCost,
             receiptDate: new Date(receipt.receiptDate),
-            supplierName: receipt.supplierName,
-            supplierInvoiceNumber: receipt.supplierInvoiceNumber,
             referenceNumber: receipt.referenceNumber,
             remarks: receipt.remarks
           });
@@ -179,9 +174,7 @@ export class ReceiptFormComponent implements OnInit, OnDestroy {
     const formValue = this.form.value;
     const receiptData: StockReceipt = {
       ...formValue,
-      receiptDate: formValue.receiptDate instanceof Date
-        ? formValue.receiptDate.toISOString().split('T')[0]
-        : formValue.receiptDate
+      receiptDate: toIsoDateString(formValue.receiptDate)
     };
 
     if (this.isEditMode() && this.receiptId) {
@@ -192,6 +185,7 @@ export class ReceiptFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/receipts', this.receiptId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to update receipt');
             this.saving.set(false);
           }
         });
@@ -203,6 +197,7 @@ export class ReceiptFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/receipts', receipt.receiptId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to create receipt');
             this.saving.set(false);
           }
         });

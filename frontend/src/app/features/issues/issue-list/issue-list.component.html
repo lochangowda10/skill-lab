@@ -35,12 +35,12 @@
 
       <ng-container matColumnDef="itemName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
-        <td mat-cell *matCellDef="let issue">{{ issue.item?.itemName || issue.itemId }}</td>
+        <td mat-cell *matCellDef="let issue">{{ issue.itemName || issue.item?.itemName || issue.itemId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="warehouseName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Warehouse</th>
-        <td mat-cell *matCellDef="let issue">{{ issue.warehouse?.warehouseName || issue.warehouseId }}</td>
+        <td mat-cell *matCellDef="let issue">{{ issue.warehouseName || issue.warehouse?.warehouseName || issue.warehouseId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="quantity">

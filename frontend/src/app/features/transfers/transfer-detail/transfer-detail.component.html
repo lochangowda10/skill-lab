@@ -7,7 +7,7 @@
         Back to List
       </button>
       @if (transfer()) {
-        <button mat-raised-button color="primary" (click)="onEdit()">
+        <button mat-raised-button color="primary" (click)="onEdit()" [disabled]="transfer()!.status === 'COMPLETED'">
           <mat-icon>edit</mat-icon>
           Edit
         </button>
@@ -49,15 +49,15 @@
           <div class="detail-fields">
             <div class="detail-field">
               <span class="field-label">Item</span>
-              <span class="field-value">{{ transfer()!.item?.itemName || 'Item ID: ' + transfer()!.itemId }}</span>
+              <span class="field-value">{{ transfer()!.itemName || transfer()!.item?.itemName || ('Item ID: ' + transfer()!.itemId) }}</span>
             </div>
             <div class="detail-field">
               <span class="field-label">From Warehouse</span>
-              <span class="field-value">{{ transfer()!.fromWarehouse?.warehouseName || 'Warehouse ID: ' + transfer()!.fromWarehouseId }}</span>
+              <span class="field-value">{{ transfer()!.fromWarehouseName || transfer()!.fromWarehouse?.warehouseName || ('Warehouse ID: ' + transfer()!.fromWarehouseId) }}</span>
             </div>
             <div class="detail-field">
               <span class="field-label">To Warehouse</span>
-              <span class="field-value">{{ transfer()!.toWarehouse?.warehouseName || 'Warehouse ID: ' + transfer()!.toWarehouseId }}</span>
+              <span class="field-value">{{ transfer()!.toWarehouseName || transfer()!.toWarehouse?.warehouseName || ('Warehouse ID: ' + transfer()!.toWarehouseId) }}</span>
             </div>
             <div class="detail-field">
               <span class="field-label">Quantity</span>

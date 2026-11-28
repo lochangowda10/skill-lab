@@ -84,11 +84,14 @@ export class TransferDetailComponent implements OnInit, OnDestroy {
 
   onComplete(): void {
     const transfer = this.transfer();
-    if (!transfer || transfer.status !== 'PENDING' || !this.transferId) return;
+    if (!transfer || (transfer.status !== 'PENDING' && transfer.status !== 'IN_TRANSIT') || !this.transferId) return;
 
+    const itemName = transfer.itemName || transfer.item?.itemName || 'item';
+    const fromName = transfer.fromWarehouseName || transfer.fromWarehouse?.warehouseName || 'warehouse';
+    const toName = transfer.toWarehouseName || transfer.toWarehouse?.warehouseName || 'warehouse';
     const dialogData: ConfirmDialogData = {
       title: 'Complete Transfer',
-      message: `Are you sure you want to complete transfer "${transfer.transferNumber}"? This will move ${transfer.quantity} units of ${transfer.item?.itemName || 'item'} from ${transfer.fromWarehouse?.warehouseName || 'warehouse'} to ${transfer.toWarehouse?.warehouseName || 'warehouse'}.`,
+      message: `Are you sure you want to complete transfer "${transfer.transferNumber}"? This will move ${transfer.quantity} units of ${itemName} from ${fromName} to ${toName}.`,
       confirmText: 'Complete',
       cancelText: 'Cancel',
       icon: 'check_circle',
@@ -133,6 +136,7 @@ export class TransferDetailComponent implements OnInit, OnDestroy {
   getStatusClass(status: TransferStatus): string {
     switch (status) {
       case 'PENDING': return 'status-pending';
+      case 'IN_TRANSIT': return 'status-in-transit';
       case 'COMPLETED': return 'status-completed';
       case 'CANCELLED': return 'status-cancelled';
       default: return '';
@@ -142,6 +146,7 @@ export class TransferDetailComponent implements OnInit, OnDestroy {
   getStatusIcon(status: TransferStatus): string {
     switch (status) {
       case 'PENDING': return 'hourglass_empty';
+      case 'IN_TRANSIT': return 'local_shipping';
       case 'COMPLETED': return 'check_circle';
       case 'CANCELLED': return 'cancel';
       default: return 'help';
@@ -149,6 +154,7 @@ export class TransferDetailComponent implements OnInit, OnDestroy {
   }
 
   canComplete(): boolean {
-    return this.transfer()?.status === 'PENDING';
+    const status = this.transfer()?.status;
+    return status === 'PENDING' || status === 'IN_TRANSIT';
   }
 }

@@ -140,6 +140,34 @@ export class ItemListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/items', item.itemId]);
   }
 
+  onDeactivate(item: Item): void {
+    const dialogData: ConfirmDialogData = {
+      title: 'Deactivate Item',
+      message: `Are you sure you want to deactivate "${item.itemName}" (${item.itemCode})?`,
+      confirmText: 'Deactivate',
+      cancelText: 'Cancel',
+      icon: 'block',
+      color: 'warn'
+    };
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: dialogData,
+      width: '400px'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && item.itemId) {
+        this.itemService.deactivate(item.itemId)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+            next: () => {
+              this.loadItems();
+            }
+          });
+      }
+    });
+  }
+
   onDelete(item: Item): void {
     const dialogData: ConfirmDialogData = {
       title: 'Delete Item',

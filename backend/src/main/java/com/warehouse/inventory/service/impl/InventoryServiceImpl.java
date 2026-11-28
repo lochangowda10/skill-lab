@@ -29,6 +29,9 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public List<InventoryBalanceDTO> getStockBalances(Long warehouseId) {
+        Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+        String warehouseCode = warehouse != null ? warehouse.getWarehouseCode() : "";
+        String warehouseName = warehouse != null ? warehouse.getWarehouseName() : "";
         List<Item> items = itemRepository.findByActiveTrue();
         List<InventoryBalanceDTO> balances = new ArrayList<>();
 
@@ -39,15 +42,15 @@ public class InventoryServiceImpl implements InventoryService {
             BigDecimal transfersOut = getTotalTransfersOut(item.getItemId(), warehouseId);
             BigDecimal currentStock = receipts.subtract(issues).add(transfersIn).subtract(transfersOut);
 
-            if (currentStock.compareTo(BigDecimal.ZERO) > 0 || receipts.compareTo(BigDecimal.ZERO) > 0) {
+            if (currentStock.compareTo(BigDecimal.ZERO) > 0 || receipts.compareTo(BigDecimal.ZERO) > 0 || transfersIn.compareTo(BigDecimal.ZERO) > 0) {
                 balances.add(InventoryBalanceDTO.builder()
                         .itemId(item.getItemId())
                         .itemCode(item.getItemCode())
                         .itemName(item.getItemName())
                         .unit(item.getUnit())
                         .warehouseId(warehouseId)
-                        .warehouseCode(warehouseRepository.findById(warehouseId).map(w -> w.getWarehouseCode()).orElse(""))
-                        .warehouseName(warehouseRepository.findById(warehouseId).map(w -> w.getWarehouseName()).orElse(""))
+                        .warehouseCode(warehouseCode)
+                        .warehouseName(warehouseName)
                         .totalReceipts(receipts)
                         .totalIssues(issues)
                         .totalTransfersIn(transfersIn)
@@ -74,6 +77,9 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public List<LowStockItemDTO> getLowStockItems(Long warehouseId) {
+        Warehouse warehouse = warehouseRepository.findById(warehouseId).orElse(null);
+        String warehouseCode = warehouse != null ? warehouse.getWarehouseCode() : "";
+        String warehouseName = warehouse != null ? warehouse.getWarehouseName() : "";
         List<Item> items = itemRepository.findByActiveTrue();
         List<LowStockItemDTO> lowStockItems = new ArrayList<>();
 
@@ -85,8 +91,8 @@ public class InventoryServiceImpl implements InventoryService {
                         .itemCode(item.getItemCode())
                         .itemName(item.getItemName())
                         .warehouseId(warehouseId)
-                        .warehouseCode(warehouseRepository.findById(warehouseId).map(w -> w.getWarehouseCode()).orElse(""))
-                        .warehouseName(warehouseRepository.findById(warehouseId).map(w -> w.getWarehouseName()).orElse(""))
+                        .warehouseCode(warehouseCode)
+                        .warehouseName(warehouseName)
                         .currentStock(currentStock)
                         .reorderLevel(item.getReorderLevel())
                         .shortage(BigDecimal.valueOf(item.getReorderLevel()).subtract(currentStock))

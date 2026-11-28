@@ -90,6 +90,8 @@ public class StockTransferServiceImpl implements StockTransferService {
             throw new BusinessRuleException("Source and destination warehouses cannot be the same");
         }
 
+        StockTransfer.TransferStatus initialStatus = parseStatus(dto.getStatus(), StockTransfer.TransferStatus.PENDING);
+
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new ResourceNotFoundException("Item", "id", dto.getItemId()));
         Warehouse fromWarehouse = warehouseRepository.findById(dto.getFromWarehouseId())
@@ -97,6 +99,14 @@ public class StockTransferServiceImpl implements StockTransferService {
         Warehouse toWarehouse = warehouseRepository.findById(dto.getToWarehouseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse", "id", dto.getToWarehouseId()));
 
+        if (initialStatus == StockTransfer.TransferStatus.COMPLETED) {
+            BigDecimal availableStock = calculateAvailableStock(item.getItemId(), fromWarehouse.getWarehouseId());
+            if (dto.getQuantity().compareTo(availableStock) > 0) {
+                throw new BusinessRuleException("Insufficient stock in source warehouse. Available: " + availableStock);
+            }
+        }
+
+        dto.setStatus(initialStatus.name());
         StockTransfer transfer = transferMapper.toEntity(dto, item, fromWarehouse, toWarehouse);
         StockTransfer saved = transferRepository.save(transfer);
         return transferMapper.toDTO(saved);
@@ -118,6 +128,8 @@ public class StockTransferServiceImpl implements StockTransferService {
             throw new BusinessRuleException("Source and destination warehouses cannot be the same");
         }
 
+        StockTransfer.TransferStatus targetStatus = parseStatus(dto.getStatus(), transfer.getStatus());
+
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new ResourceNotFoundException("Item", "id", dto.getItemId()));
         Warehouse fromWarehouse = warehouseRepository.findById(dto.getFromWarehouseId())
@@ -126,13 +138,15 @@ public class StockTransferServiceImpl implements StockTransferService {
                 .orElseThrow(() -> new ResourceNotFoundException("Warehouse", "id", dto.getToWarehouseId()));
 
         // If completing, check stock availability
-        if (dto.getStatus().equals("COMPLETED") && transfer.getStatus() != StockTransfer.TransferStatus.COMPLETED) {
-            java.math.BigDecimal availableStock = calculateAvailableStock(item.getItemId(), fromWarehouse.getWarehouseId());
+        if (targetStatus == StockTransfer.TransferStatus.COMPLETED
+                && transfer.getStatus() != StockTransfer.TransferStatus.COMPLETED) {
+            BigDecimal availableStock = calculateAvailableStock(item.getItemId(), fromWarehouse.getWarehouseId());
             if (dto.getQuantity().compareTo(availableStock) > 0) {
                 throw new BusinessRuleException("Insufficient stock in source warehouse. Available: " + availableStock);
             }
         }
 
+        dto.setStatus(targetStatus.name());
         transferMapper.updateEntity(transfer, dto, item, fromWarehouse, toWarehouse);
         StockTransfer saved = transferRepository.save(transfer);
         return transferMapper.toDTO(saved);
@@ -169,6 +183,17 @@ public class StockTransferServiceImpl implements StockTransferService {
             throw new BusinessRuleException("Cannot delete a completed transfer. Cancel it first.");
         }
         transferRepository.delete(transfer);
+    }
+
+    private StockTransfer.TransferStatus parseStatus(String rawStatus, StockTransfer.TransferStatus defaultStatus) {
+        if (rawStatus == null || rawStatus.isBlank()) {
+            return defaultStatus;
+        }
+        try {
+            return StockTransfer.TransferStatus.valueOf(rawStatus.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessRuleException("Invalid transfer status: " + rawStatus);
+        }
     }
 
     private BigDecimal calculateAvailableStock(Long itemId, Long warehouseId) {

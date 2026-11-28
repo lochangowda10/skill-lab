@@ -40,6 +40,7 @@ export class InventoryBalanceComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   displayedColumns = ['itemCode', 'itemName', 'warehouseName', 'currentStock', 'totalReceipts', 'totalIssues', 'totalTransfersIn', 'totalTransfersOut', 'reorderLevel', 'status'];
+  private allBalances: InventoryBalance[] = [];
   dataSource = signal<InventoryBalance[]>([]);
 
   loading = signal(false);
@@ -65,7 +66,7 @@ export class InventoryBalanceComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        this.loadInventory();
+        this.applySearchFilter();
       });
 
     this.warehouseFilter.valueChanges
@@ -106,15 +107,29 @@ export class InventoryBalanceComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (balances: InventoryBalance[]) => {
-          this.dataSource.set(balances);
-          // Note: The API returns array, not paginated response
-          // For pagination, we'd need a paginated endpoint
+          this.allBalances = balances;
+          this.applySearchFilter();
           this.loading.set(false);
         },
         error: (err) => {
           this.loading.set(false);
         }
       });
+  }
+
+  private applySearchFilter(): void {
+    const term = this.searchControl.value?.trim().toLowerCase();
+    if (!term) {
+      this.dataSource.set(this.allBalances);
+      return;
+    }
+    this.dataSource.set(
+      this.allBalances.filter(b =>
+        b.itemCode?.toLowerCase().includes(term) ||
+        b.itemName?.toLowerCase().includes(term) ||
+        b.warehouseName?.toLowerCase().includes(term)
+      )
+    );
   }
 
   onRefresh(): void {

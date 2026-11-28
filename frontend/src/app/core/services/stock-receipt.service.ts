@@ -1,37 +1,35 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { StockReceipt } from '../../shared/models/receipt.model';
 import { SearchParams, PaginatedResponse, Pageable } from '../../shared/models';
+import { ListResponse, normalizeListResponse } from '../utils/paginated-response';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StockReceiptService {
-  private readonly apiUrl = `${environment.apiUrl}/receipts`;
+  private readonly apiUrl = `${environment.apiUrl}/stock-receipts`;
 
   constructor(private http: HttpClient) {}
 
   getAll(pageable?: Pageable, filters?: SearchParams): Observable<PaginatedResponse<StockReceipt>> {
     let params = new HttpParams();
-    if (pageable) {
-      params = params.set('page', pageable.page.toString())
-        .set('size', pageable.size.toString());
-      if (pageable.sort) {
-        params = params.set('sort', pageable.sort);
-      }
-    }
     if (filters) {
       Object.keys(filters).forEach(key => {
+        if (key === 'search') {
+          return;
+        }
         const value = filters[key];
         if (value !== undefined && value !== null && value !== '') {
           params = params.set(key, value.toString());
         }
       });
     }
-    return this.http.get<PaginatedResponse<StockReceipt>>(this.apiUrl, { params }).pipe(
+    return this.http.get<ListResponse<StockReceipt>>(this.apiUrl, { params }).pipe(
+      map(response => normalizeListResponse(response, pageable, filters)),
       catchError(this.handleError)
     );
   }

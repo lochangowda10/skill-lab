@@ -2,6 +2,7 @@ package com.warehouse.inventory.controller;
 
 import com.warehouse.inventory.dto.StockTransferDTO;
 import com.warehouse.inventory.entity.StockTransfer;
+import com.warehouse.inventory.exception.BusinessRuleException;
 import com.warehouse.inventory.service.StockTransferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +31,13 @@ public class StockTransferController {
         if (itemId != null && toWarehouseId != null) {
             return ResponseEntity.ok(transferService.getTransfersByItemAndToWarehouse(itemId, toWarehouseId));
         }
-        if (status != null) {
-            return ResponseEntity.ok(transferService.getTransfersByStatus(StockTransfer.TransferStatus.valueOf(status.toUpperCase())));
+        if (status != null && !status.isBlank()) {
+            try {
+                return ResponseEntity.ok(transferService.getTransfersByStatus(
+                        StockTransfer.TransferStatus.valueOf(status.trim().toUpperCase())));
+            } catch (IllegalArgumentException ex) {
+                throw new BusinessRuleException("Invalid transfer status: " + status);
+            }
         }
         return ResponseEntity.ok(transferService.getAllTransfers());
     }

@@ -1,6 +1,6 @@
 # Warehouse Inventory and Stock Movement System
 
-[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.java.net/projects/jdk/21/)
+[![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://openjdk.java.net/projects/jdk/17/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2.5-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Angular](https://img.shields.io/badge/Angular-18-red.svg)](https://angular.io/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg)](https://www.mysql.com/)
@@ -266,7 +266,7 @@ cd backend
 ```
 
 ### API Testing with Postman
-1. Import `docs/postman_collection.json` (to be added)
+1. Import `docs/postman_collection.json`
 2. Set environment variable `base_url = http://localhost:8080/api`
 3. Run collection
 

@@ -45,7 +45,7 @@ export class ReceiptListComponent implements OnInit, OnDestroy {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  displayedColumns = ['receiptNumber', 'itemName', 'warehouseName', 'quantity', 'receiptDate', 'supplierName', 'actions'];
+  displayedColumns = ['receiptNumber', 'itemName', 'warehouseName', 'quantity', 'receiptDate', 'referenceNumber', 'actions'];
   dataSource = signal<StockReceipt[]>([]);
 
   totalItems = signal(0);

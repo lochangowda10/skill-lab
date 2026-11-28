@@ -2,8 +2,14 @@ export interface StockTransfer {
   transferId?: number;
   transferNumber: string;
   itemId: number;
+  itemCode?: string;
+  itemName?: string;
   fromWarehouseId: number;
+  fromWarehouseCode?: string;
+  fromWarehouseName?: string;
   toWarehouseId: number;
+  toWarehouseCode?: string;
+  toWarehouseName?: string;
   transferDate: string;
   quantity: number;
   status: TransferStatus;
@@ -28,4 +34,4 @@ export interface StockTransfer {
   updatedAt?: string;
 }
 
-export type TransferStatus = 'PENDING' | 'COMPLETED' | 'CANCELLED';
+export type TransferStatus = 'PENDING' | 'IN_TRANSIT' | 'COMPLETED' | 'CANCELLED';

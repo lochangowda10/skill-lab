@@ -3,4 +3,6 @@
   <router-outlet />
 </main>
 
-<app-loading-spinner [overlay]="loadingService.loading()" [message]="'Loading...'" />
+@if (loadingService.loading()) {
+  <app-loading-spinner [overlay]="true" [message]="'Loading...'" />
+}

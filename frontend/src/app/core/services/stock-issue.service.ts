@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { StockIssue } from '../../shared/models/issue.model';
 import { SearchParams, PaginatedResponse, Pageable } from '../../shared/models';
+import { ListResponse, normalizeListResponse } from '../utils/paginated-response';
 
 @Injectable({
   providedIn: 'root'
@@ -14,22 +15,21 @@ export class StockIssueService {
 
   constructor(private http: HttpClient) {}
 
-  getAll(pageable: Pageable, filters?: SearchParams): Observable<PaginatedResponse<StockIssue>> {
-    let params = new HttpParams()
-      .set('page', pageable.page.toString())
-      .set('size', pageable.size.toString());
-    if (pageable.sort) {
-      params = params.set('sort', pageable.sort);
-    }
+  getAll(pageable?: Pageable, filters?: SearchParams): Observable<PaginatedResponse<StockIssue>> {
+    let params = new HttpParams();
     if (filters) {
       Object.keys(filters).forEach(key => {
+        if (key === 'search') {
+          return;
+        }
         const value = filters[key];
         if (value !== undefined && value !== null && value !== '') {
           params = params.set(key, value.toString());
         }
       });
     }
-    return this.http.get<PaginatedResponse<StockIssue>>(this.apiUrl, { params }).pipe(
+    return this.http.get<ListResponse<StockIssue>>(this.apiUrl, { params }).pipe(
+      map(response => normalizeListResponse(response, pageable, filters)),
       catchError(this.handleError)
     );
   }

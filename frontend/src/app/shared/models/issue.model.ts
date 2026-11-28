@@ -2,12 +2,15 @@ export interface StockIssue {
   issueId?: number;
   issueNumber: string;
   itemId: number;
+  itemCode?: string;
+  itemName?: string;
   warehouseId: number;
+  warehouseCode?: string;
+  warehouseName?: string;
   issueDate: string;
   quantity: number;
   issuedTo: string;
   purpose: string;
-  remarks?: string;
   item?: {
     itemId: number;
     itemCode: string;

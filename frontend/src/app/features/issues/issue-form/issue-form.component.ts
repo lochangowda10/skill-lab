@@ -16,6 +16,7 @@ import { StockIssueService } from '../../../core/services/stock-issue.service';
 import { ItemService } from '../../../core/services/item.service';
 import { WarehouseService } from '../../../core/services/warehouse.service';
 import { InventoryService } from '../../../core/services/inventory.service';
+import { toIsoDateString } from '../../../core/utils/date-format';
 import { StockIssue, Item, Warehouse, InventoryBalance, PaginatedResponse, SearchParams } from '../../../shared/models';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
@@ -88,22 +89,24 @@ export class IssueFormComponent implements OnInit, OnDestroy {
     this.maxDate = today;
 
     this.form = this.fb.group({
-      issueNumber: ['', [Validators.required, Validators.maxLength(50)]],
+      issueNumber: ['', [Validators.required, Validators.maxLength(30)]],
       itemId: ['', Validators.required],
       warehouseId: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      quantity: [1, [Validators.required, Validators.min(0.01)]],
       issueDate: [today, Validators.required],
       issuedTo: ['', [Validators.required, Validators.maxLength(100)]],
-      purpose: ['', [Validators.required, Validators.maxLength(200)]],
-      remarks: ['']
+      purpose: ['', [Validators.required, Validators.maxLength(200)]]
     });
 
-    // Watch for item/warehouse changes to check stock
+    // Watch for item/warehouse/quantity changes to check stock
     this.form.get('itemId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.checkAvailableStock();
     });
     this.form.get('warehouseId')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.checkAvailableStock();
+    });
+    this.form.get('quantity')?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.updateStockWarning();
     });
   }
 
@@ -155,13 +158,7 @@ export class IssueFormComponent implements OnInit, OnDestroy {
           next: (balances: InventoryBalance[]) => {
             const balance = balances.find(b => b.itemId === itemId);
             this.currentStock.set(balance ? balance.currentStock : 0);
-
-            const requestedQty = this.form.get('quantity')?.value || 0;
-            if (balance && requestedQty > balance.currentStock) {
-              this.stockWarning.set(`Warning: Only ${balance.currentStock} units currently in stock. Requested: ${requestedQty}`);
-            } else if (!balance) {
-              this.stockWarning.set('Warning: No stock available for this item in the selected warehouse.');
-            }
+            this.updateStockWarning();
             this.stockLoading.set(false);
           },
           error: () => {
@@ -171,6 +168,22 @@ export class IssueFormComponent implements OnInit, OnDestroy {
         });
     } else {
       this.currentStock.set(null);
+      this.stockWarning.set(null);
+    }
+  }
+
+  private updateStockWarning(): void {
+    const available = this.currentStock();
+    if (available === null) {
+      this.stockWarning.set(null);
+      return;
+    }
+    const requestedQty = Number(this.form.get('quantity')?.value || 0);
+    if (available <= 0) {
+      this.stockWarning.set('Warning: No stock available for this item in the selected warehouse.');
+    } else if (requestedQty > available) {
+      this.stockWarning.set(`Warning: Only ${available} units currently in stock. Requested: ${requestedQty}`);
+    } else {
       this.stockWarning.set(null);
     }
   }
@@ -199,8 +212,7 @@ export class IssueFormComponent implements OnInit, OnDestroy {
             quantity: issue.quantity,
             issueDate: new Date(issue.issueDate),
             issuedTo: issue.issuedTo,
-            purpose: issue.purpose,
-            remarks: issue.remarks
+            purpose: issue.purpose
           });
           this.loading.set(false);
           this.checkAvailableStock();
@@ -218,22 +230,13 @@ export class IssueFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Check stock if not editing
-    if (!this.isEditMode() && this.stockWarning()) {
-      if (!confirm(this.stockWarning() + '\n\nDo you want to proceed anyway?')) {
-        return;
-      }
-    }
-
     this.saving.set(true);
     this.error.set(null);
 
     const formValue = this.form.value;
     const issueData: StockIssue = {
       ...formValue,
-      issueDate: formValue.issueDate instanceof Date
-        ? formValue.issueDate.toISOString().split('T')[0]
-        : formValue.issueDate
+      issueDate: toIsoDateString(formValue.issueDate)
     };
 
     if (this.isEditMode() && this.issueId) {
@@ -244,6 +247,7 @@ export class IssueFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/issues', this.issueId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to update issue');
             this.saving.set(false);
           }
         });
@@ -255,6 +259,7 @@ export class IssueFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/issues', issue.issueId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to create issue');
             this.saving.set(false);
           }
         });

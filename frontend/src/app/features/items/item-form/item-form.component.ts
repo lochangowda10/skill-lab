@@ -61,7 +61,7 @@ export class ItemFormComponent implements OnInit, OnDestroy {
 
   initForm(): void {
     this.form = this.fb.group({
-      itemCode: ['', [Validators.required, Validators.maxLength(50)]],
+      itemCode: ['', [Validators.required, Validators.maxLength(20)]],
       itemName: ['', [Validators.required, Validators.maxLength(100)]],
       category: ['', Validators.maxLength(50)],
       unit: ['', [Validators.required, Validators.maxLength(20)]],
@@ -123,6 +123,7 @@ export class ItemFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/items', this.itemId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to update item');
             this.saving.set(false);
           }
         });
@@ -134,6 +135,7 @@ export class ItemFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/items', item.itemId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to create item');
             this.saving.set(false);
           }
         });

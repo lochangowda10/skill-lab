@@ -67,13 +67,18 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>Actions</th>
         <td mat-cell *matCellDef="let item">
-          <button mat-icon-button [matTooltip]="'View'" (click)="onView(item)" aria-label="View item">
+          <button mat-icon-button [matTooltip]="'View'" (click)="$event.stopPropagation(); onView(item)" aria-label="View item">
             <mat-icon>visibility</mat-icon>
           </button>
-          <button mat-icon-button [matTooltip]="'Edit'" (click)="onEdit(item)" aria-label="Edit item">
+          <button mat-icon-button [matTooltip]="'Edit'" (click)="$event.stopPropagation(); onEdit(item)" aria-label="Edit item">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button [matTooltip]="'Delete'" (click)="onDelete(item)" aria-label="Delete item" color="warn">
+          @if (item.active) {
+            <button mat-icon-button [matTooltip]="'Deactivate'" (click)="$event.stopPropagation(); onDeactivate(item)" aria-label="Deactivate item" color="accent">
+              <mat-icon>block</mat-icon>
+            </button>
+          }
+          <button mat-icon-button [matTooltip]="'Delete'" (click)="$event.stopPropagation(); onDelete(item)" aria-label="Delete item" color="warn">
             <mat-icon>delete</mat-icon>
           </button>
         </td>

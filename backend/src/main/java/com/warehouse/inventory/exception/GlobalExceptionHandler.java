@@ -90,9 +90,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        String rawMessage = ex.getMessage() != null ? ex.getMessage() : "";
         String message = "Data integrity violation";
-        if (ex.getMessage().contains("uk_")) {
+        if (rawMessage.contains("uk_") || rawMessage.toLowerCase().contains("duplicate entry")) {
             message = "Duplicate entry - this record already exists";
+        } else if (rawMessage.contains("fk_") || rawMessage.toLowerCase().contains("foreign key")) {
+            message = "Cannot delete record because it is referenced by existing stock transactions. Deactivate it instead.";
         }
         ErrorResponse error = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())

@@ -17,7 +17,7 @@
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="warehouse-form">
           <div class="form-row">
             <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Warehouse Code *</mat-label>
+              <mat-label>Warehouse Code</mat-label>
               <input matInput formControlName="warehouseCode" placeholder="e.g., WH-001" maxlength="20">
               <mat-icon matPrefix>label</mat-icon>
               @if (form.get('warehouseCode')?.hasError('required') && form.get('warehouseCode')?.touched) {
@@ -30,7 +30,7 @@
           </div>
 
           <mat-form-field appearance="outline" class="form-field-full">
-            <mat-label>Warehouse Name *</mat-label>
+            <mat-label>Warehouse Name</mat-label>
             <input matInput formControlName="warehouseName" placeholder="Enter warehouse name" maxlength="100">
             <mat-icon matPrefix>warehouse</mat-icon>
             @if (form.get('warehouseName')?.hasError('required') && form.get('warehouseName')?.touched) {
@@ -54,10 +54,10 @@
 
           <mat-form-field appearance="outline" class="form-field-full">
             <mat-label>Address</mat-label>
-            <textarea matInput formControlName="address" placeholder="Full address" maxlength="200" rows="3"></textarea>
+            <textarea matInput formControlName="address" placeholder="Full address" maxlength="255" rows="3"></textarea>
             <mat-icon matPrefix>home</mat-icon>
             @if (form.get('address')?.hasError('maxlength')) {
-              <mat-error>Address must be 200 characters or less</mat-error>
+              <mat-error>Address must be 255 characters or less</mat-error>
             }
           </mat-form-field>
 

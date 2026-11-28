@@ -16,6 +16,6 @@ public interface WarehouseRepository extends JpaRepository<Warehouse, Long> {
     List<Warehouse> findByActiveTrue();
     long countByActiveTrue();
 
-    @Query("SELECT w FROM Warehouse w WHERE w.active = true AND (w.warehouseName LIKE %:search% OR w.warehouseCode LIKE %:search% OR w.city LIKE %:search%)")
+    @Query("SELECT w FROM Warehouse w WHERE w.active = true AND (LOWER(w.warehouseName) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(w.warehouseCode) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(COALESCE(w.city, '')) LIKE LOWER(CONCAT('%', :search, '%')))")
     List<Warehouse> searchWarehouses(@Param("search") String search);
 }

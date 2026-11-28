@@ -15,6 +15,7 @@ import { CommonModule } from '@angular/common';
 import { StockTransferService } from '../../../core/services/stock-transfer.service';
 import { ItemService } from '../../../core/services/item.service';
 import { WarehouseService } from '../../../core/services/warehouse.service';
+import { toIsoDateString } from '../../../core/utils/date-format';
 import { StockTransfer, Item, Warehouse, TransferStatus, PaginatedResponse, SearchParams } from '../../../shared/models';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 
@@ -56,7 +57,7 @@ export class TransferFormComponent implements OnInit, OnDestroy {
   minDate = new Date();
   maxDate = new Date();
 
-  statusOptions: TransferStatus[] = ['PENDING', 'COMPLETED', 'CANCELLED'];
+  statusOptions: TransferStatus[] = ['PENDING', 'IN_TRANSIT', 'COMPLETED', 'CANCELLED'];
 
   constructor(
     private fb: FormBuilder,
@@ -84,14 +85,14 @@ export class TransferFormComponent implements OnInit, OnDestroy {
     this.maxDate = today;
 
     this.form = this.fb.group({
-      transferNumber: ['', [Validators.required, Validators.maxLength(50)]],
+      transferNumber: ['', [Validators.required, Validators.maxLength(30)]],
       itemId: ['', Validators.required],
       fromWarehouseId: ['', Validators.required],
       toWarehouseId: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
+      quantity: [1, [Validators.required, Validators.min(0.01)]],
       transferDate: [today, Validators.required],
       status: ['PENDING', Validators.required],
-      remarks: ['']
+      remarks: ['', Validators.maxLength(500)]
     });
 
     // Validate that from and to warehouses are different
@@ -204,9 +205,7 @@ export class TransferFormComponent implements OnInit, OnDestroy {
     const formValue = this.form.value;
     const transferData: StockTransfer = {
       ...formValue,
-      transferDate: formValue.transferDate instanceof Date
-        ? formValue.transferDate.toISOString().split('T')[0]
-        : formValue.transferDate
+      transferDate: toIsoDateString(formValue.transferDate)
     };
 
     if (this.isEditMode() && this.transferId) {
@@ -217,6 +216,7 @@ export class TransferFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/transfers', this.transferId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to update transfer');
             this.saving.set(false);
           }
         });
@@ -228,6 +228,7 @@ export class TransferFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/transfers', transfer.transferId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to create transfer');
             this.saving.set(false);
           }
         });

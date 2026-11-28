@@ -42,7 +42,9 @@ public class StockTransferMapper {
                 .toWarehouse(toWarehouse)
                 .transferDate(dto.getTransferDate())
                 .quantity(dto.getQuantity())
-                .status(StockTransfer.TransferStatus.valueOf(dto.getStatus()))
+                .status(dto.getStatus() != null && !dto.getStatus().isBlank()
+                        ? StockTransfer.TransferStatus.valueOf(dto.getStatus().trim().toUpperCase())
+                        : StockTransfer.TransferStatus.PENDING)
                 .remarks(dto.getRemarks())
                 .build();
     }
@@ -58,7 +60,9 @@ public class StockTransferMapper {
         entity.setToWarehouse(toWarehouse);
         entity.setTransferDate(dto.getTransferDate());
         entity.setQuantity(dto.getQuantity());
-        entity.setStatus(StockTransfer.TransferStatus.valueOf(dto.getStatus()));
+        if (dto.getStatus() != null && !dto.getStatus().isBlank()) {
+            entity.setStatus(StockTransfer.TransferStatus.valueOf(dto.getStatus().trim().toUpperCase()));
+        }
         entity.setRemarks(dto.getRemarks());
     }
 }

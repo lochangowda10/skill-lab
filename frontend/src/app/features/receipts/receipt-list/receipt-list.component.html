@@ -35,12 +35,12 @@
 
       <ng-container matColumnDef="itemName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
-        <td mat-cell *matCellDef="let receipt">{{ receipt.item?.itemName || receipt.itemId }}</td>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.itemName || receipt.item?.itemName || receipt.itemId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="warehouseName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Warehouse</th>
-        <td mat-cell *matCellDef="let receipt">{{ receipt.warehouse?.warehouseName || receipt.warehouseId }}</td>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.warehouseName || receipt.warehouse?.warehouseName || receipt.warehouseId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="quantity">
@@ -53,9 +53,9 @@
         <td mat-cell *matCellDef="let receipt">{{ formatDate(receipt.receiptDate) }}</td>
       </ng-container>
 
-      <ng-container matColumnDef="supplierName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>Supplier</th>
-        <td mat-cell *matCellDef="let receipt">{{ receipt.supplierName || '-' }}</td>
+      <ng-container matColumnDef="referenceNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Reference #</th>
+        <td mat-cell *matCellDef="let receipt">{{ receipt.referenceNumber || '-' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="actions">

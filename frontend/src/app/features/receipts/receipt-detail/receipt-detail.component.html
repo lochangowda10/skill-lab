@@ -28,37 +28,21 @@
       <mat-card class="detail-card main-info">
         <mat-card-header>
           <mat-card-title>Receipt #{{ receipt()!.receiptNumber }}</mat-card-title>
-          <mat-card-subtitle>{{ receipt()!.item?.itemName || 'Item ID: ' + receipt()!.itemId }}</mat-card-subtitle>
+          <mat-card-subtitle>{{ receipt()!.itemName || receipt()!.item?.itemName || ('Item ID: ' + receipt()!.itemId) }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
           <div class="detail-fields">
             <div class="detail-field">
               <span class="field-label">Warehouse</span>
-              <span class="field-value">{{ receipt()!.warehouse?.warehouseName || 'Warehouse ID: ' + receipt()!.warehouseId }}</span>
+              <span class="field-value">{{ receipt()!.warehouseName || receipt()!.warehouse?.warehouseName || ('Warehouse ID: ' + receipt()!.warehouseId) }}</span>
             </div>
             <div class="detail-field">
               <span class="field-label">Quantity</span>
               <span class="field-value">{{ receipt()!.quantity }}</span>
             </div>
             <div class="detail-field">
-              <span class="field-label">Unit Cost</span>
-              <span class="field-value">{{ formatCurrency(receipt()!.unitCost) }}</span>
-            </div>
-            <div class="detail-field">
-              <span class="field-label">Total Cost</span>
-              <span class="field-value">{{ formatCurrency((receipt()!.unitCost || 0) * receipt()!.quantity) }}</span>
-            </div>
-            <div class="detail-field">
               <span class="field-label">Receipt Date</span>
               <span class="field-value">{{ formatDate(receipt()!.receiptDate) }}</span>
-            </div>
-            <div class="detail-field">
-              <span class="field-label">Supplier</span>
-              <span class="field-value">{{ receipt()!.supplierName || 'Not specified' }}</span>
-            </div>
-            <div class="detail-field">
-              <span class="field-label">Invoice Number</span>
-              <span class="field-value">{{ receipt()!.supplierInvoiceNumber || 'Not specified' }}</span>
             </div>
             <div class="detail-field">
               <span class="field-label">Reference Number</span>

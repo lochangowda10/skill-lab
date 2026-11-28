@@ -17,19 +17,19 @@
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="receipt-form">
           <div class="form-row">
             <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Receipt Number *</mat-label>
-              <input matInput formControlName="receiptNumber" placeholder="Auto-generated if empty" maxlength="50">
+              <mat-label>Receipt Number</mat-label>
+              <input matInput formControlName="receiptNumber" placeholder="e.g., GRN-2026-001" maxlength="30">
               <mat-icon matPrefix>receipt</mat-icon>
               @if (form.get('receiptNumber')?.hasError('required') && form.get('receiptNumber')?.touched) {
                 <mat-error>Receipt number is required</mat-error>
               }
               @if (form.get('receiptNumber')?.hasError('maxlength')) {
-                <mat-error>Receipt number must be 50 characters or less</mat-error>
+                <mat-error>Receipt number must be 30 characters or less</mat-error>
               }
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Receipt Date *</mat-label>
+              <mat-label>Receipt Date</mat-label>
               <input matInput [matDatepicker]="receiptDatePicker" formControlName="receiptDate" [max]="maxDate">
               <mat-datepicker-toggle matSuffix [for]="receiptDatePicker"></mat-datepicker-toggle>
               <mat-datepicker #receiptDatePicker></mat-datepicker>
@@ -42,7 +42,7 @@
 
           <div class="form-row">
             <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Item *</mat-label>
+              <mat-label>Item</mat-label>
               <mat-select formControlName="itemId" [disabled]="itemsLoading()">
                 <mat-option value="">Select an item</mat-option>
                 @for (item of items(); track item.itemId) {
@@ -56,7 +56,7 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Warehouse *</mat-label>
+              <mat-label>Warehouse</mat-label>
               <mat-select formControlName="warehouseId" [disabled]="warehousesLoading()">
                 <mat-option value="">Select a warehouse</mat-option>
                 @for (warehouse of warehouses(); track warehouse.warehouseId) {
@@ -72,52 +72,20 @@
 
           <div class="form-row">
             <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Quantity *</mat-label>
-              <input matInput type="number" formControlName="quantity" min="1" step="1">
+              <mat-label>Quantity</mat-label>
+              <input matInput type="number" formControlName="quantity" min="0.01" step="any">
               <mat-icon matPrefix>numbers</mat-icon>
               @if (form.get('quantity')?.hasError('required') && form.get('quantity')?.touched) {
                 <mat-error>Quantity is required</mat-error>
               }
               @if (form.get('quantity')?.hasError('min')) {
-                <mat-error>Quantity must be at least 1</mat-error>
+                <mat-error>Quantity must be greater than zero</mat-error>
               }
             </mat-form-field>
 
-            <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Unit Cost</mat-label>
-              <input matInput type="number" formControlName="unitCost" min="0" step="0.01">
-              <mat-icon matPrefix>attach_money</mat-icon>
-              <span matPrefix>$&nbsp;</span>
-              @if (form.get('unitCost')?.hasError('min')) {
-                <mat-error>Unit cost must be 0 or greater</mat-error>
-              }
-            </mat-form-field>
-          </div>
-
-          <div class="form-row">
-            <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Supplier Name</mat-label>
-              <input matInput formControlName="supplierName" placeholder="Supplier name" maxlength="100">
-              <mat-icon matPrefix>business</mat-icon>
-              @if (form.get('supplierName')?.hasError('maxlength')) {
-                <mat-error>Supplier name must be 100 characters or less</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="form-field-full">
-              <mat-label>Supplier Invoice Number</mat-label>
-              <input matInput formControlName="supplierInvoiceNumber" placeholder="Invoice number" maxlength="50">
-              <mat-icon matPrefix>description</mat-icon>
-              @if (form.get('supplierInvoiceNumber')?.hasError('maxlength')) {
-                <mat-error>Invoice number must be 50 characters or less</mat-error>
-              }
-            </mat-form-field>
-          </div>
-
-          <div class="form-row">
             <mat-form-field appearance="outline" class="form-field-full">
               <mat-label>Reference Number</mat-label>
-              <input matInput formControlName="referenceNumber" placeholder="Reference number" maxlength="50">
+              <input matInput formControlName="referenceNumber" placeholder="e.g., PO-2026-001" maxlength="50">
               <mat-icon matPrefix>tag</mat-icon>
               @if (form.get('referenceNumber')?.hasError('maxlength')) {
                 <mat-error>Reference number must be 50 characters or less</mat-error>
@@ -127,8 +95,11 @@
 
           <mat-form-field appearance="outline" class="form-field-full">
             <mat-label>Remarks</mat-label>
-            <textarea matInput formControlName="remarks" placeholder="Additional notes" rows="3"></textarea>
+            <textarea matInput formControlName="remarks" placeholder="Additional notes" rows="3" maxlength="500"></textarea>
             <mat-icon matPrefix>notes</mat-icon>
+            @if (form.get('remarks')?.hasError('maxlength')) {
+              <mat-error>Remarks must be 500 characters or less</mat-error>
+            }
           </mat-form-field>
 
           <div class="form-actions">

@@ -63,7 +63,7 @@ export class WarehouseFormComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       warehouseCode: ['', [Validators.required, Validators.maxLength(20)]],
       warehouseName: ['', [Validators.required, Validators.maxLength(100)]],
-      address: ['', Validators.maxLength(200)],
+      address: ['', Validators.maxLength(255)],
       city: ['', Validators.maxLength(50)],
       contactPerson: ['', Validators.maxLength(100)],
       active: [true]
@@ -123,6 +123,7 @@ export class WarehouseFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/warehouses', this.warehouseId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to update warehouse');
             this.saving.set(false);
           }
         });
@@ -134,6 +135,7 @@ export class WarehouseFormComponent implements OnInit, OnDestroy {
             this.router.navigate(['/warehouses', warehouse.warehouseId]);
           },
           error: (err) => {
+            this.error.set(err?.message || 'Failed to create warehouse');
             this.saving.set(false);
           }
         });

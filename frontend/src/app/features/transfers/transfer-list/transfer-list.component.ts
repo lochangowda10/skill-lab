@@ -61,7 +61,7 @@ export class TransferListComponent implements OnInit, OnDestroy {
   searchControl = new FormControl('');
   statusFilter = new FormControl('');
 
-  statusOptions: TransferStatus[] = ['PENDING', 'COMPLETED', 'CANCELLED'];
+  statusOptions: TransferStatus[] = ['PENDING', 'IN_TRANSIT', 'COMPLETED', 'CANCELLED'];
 
   constructor(
     private transferService: StockTransferService,
@@ -160,11 +160,13 @@ export class TransferListComponent implements OnInit, OnDestroy {
   }
 
   onComplete(transfer: StockTransfer): void {
-    if (transfer.status !== 'PENDING') return;
+    if (transfer.status !== 'PENDING' && transfer.status !== 'IN_TRANSIT') return;
 
+    const fromName = transfer.fromWarehouseName || transfer.fromWarehouse?.warehouseName || transfer.fromWarehouseId;
+    const toName = transfer.toWarehouseName || transfer.toWarehouse?.warehouseName || transfer.toWarehouseId;
     const dialogData: ConfirmDialogData = {
       title: 'Complete Transfer',
-      message: `Are you sure you want to complete transfer "${transfer.transferNumber}"? This will move stock from ${transfer.fromWarehouse?.warehouseName || transfer.fromWarehouseId} to ${transfer.toWarehouse?.warehouseName || transfer.toWarehouseId}.`,
+      message: `Are you sure you want to complete transfer "${transfer.transferNumber}"? This will move stock from ${fromName} to ${toName}.`,
       confirmText: 'Complete',
       cancelText: 'Cancel',
       icon: 'check_circle',
@@ -228,6 +230,7 @@ export class TransferListComponent implements OnInit, OnDestroy {
   getStatusClass(status: TransferStatus): string {
     switch (status) {
       case 'PENDING': return 'status-pending';
+      case 'IN_TRANSIT': return 'status-in-transit';
       case 'COMPLETED': return 'status-completed';
       case 'CANCELLED': return 'status-cancelled';
       default: return '';
@@ -237,6 +240,7 @@ export class TransferListComponent implements OnInit, OnDestroy {
   getStatusIcon(status: TransferStatus): string {
     switch (status) {
       case 'PENDING': return 'hourglass_empty';
+      case 'IN_TRANSIT': return 'local_shipping';
       case 'COMPLETED': return 'check_circle';
       case 'CANCELLED': return 'cancel';
       default: return 'help';

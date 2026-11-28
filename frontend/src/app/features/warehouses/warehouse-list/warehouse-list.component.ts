@@ -140,6 +140,34 @@ export class WarehouseListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/warehouses', warehouse.warehouseId]);
   }
 
+  onDeactivate(warehouse: Warehouse): void {
+    const dialogData: ConfirmDialogData = {
+      title: 'Deactivate Warehouse',
+      message: `Are you sure you want to deactivate "${warehouse.warehouseName}" (${warehouse.warehouseCode})?`,
+      confirmText: 'Deactivate',
+      cancelText: 'Cancel',
+      icon: 'block',
+      color: 'warn'
+    };
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      data: dialogData,
+      width: '400px'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && warehouse.warehouseId) {
+        this.warehouseService.deactivate(warehouse.warehouseId)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+            next: () => {
+              this.loadWarehouses();
+            }
+          });
+      }
+    });
+  }
+
   onDelete(warehouse: Warehouse): void {
     const dialogData: ConfirmDialogData = {
       title: 'Delete Warehouse',

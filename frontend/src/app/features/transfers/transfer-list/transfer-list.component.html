@@ -46,17 +46,17 @@
 
       <ng-container matColumnDef="itemName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
-        <td mat-cell *matCellDef="let transfer">{{ transfer.item?.itemName || transfer.itemId }}</td>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.itemName || transfer.item?.itemName || transfer.itemId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="fromWarehouse">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>From</th>
-        <td mat-cell *matCellDef="let transfer">{{ transfer.fromWarehouse?.warehouseName || transfer.fromWarehouseId }}</td>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.fromWarehouseName || transfer.fromWarehouse?.warehouseName || transfer.fromWarehouseId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="toWarehouse">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>To</th>
-        <td mat-cell *matCellDef="let transfer">{{ transfer.toWarehouse?.warehouseName || transfer.toWarehouseId }}</td>
+        <td mat-cell *matCellDef="let transfer">{{ transfer.toWarehouseName || transfer.toWarehouse?.warehouseName || transfer.toWarehouseId }}</td>
       </ng-container>
 
       <ng-container matColumnDef="quantity">
@@ -87,10 +87,10 @@
           <button mat-icon-button [matTooltip]="'View'" (click)="onView(transfer)" aria-label="View transfer">
             <mat-icon>visibility</mat-icon>
           </button>
-          <button mat-icon-button [matTooltip]="'Edit'" (click)="onEdit(transfer)" aria-label="Edit transfer" [disabled]="transfer.status !== 'PENDING'">
+          <button mat-icon-button [matTooltip]="'Edit'" (click)="onEdit(transfer)" aria-label="Edit transfer" [disabled]="transfer.status === 'COMPLETED'">
             <mat-icon>edit</mat-icon>
           </button>
-          <button mat-icon-button [matTooltip]="'Complete'" (click)="onComplete(transfer)" aria-label="Complete transfer" color="primary" [disabled]="transfer.status !== 'PENDING'">
+          <button mat-icon-button [matTooltip]="'Complete'" (click)="onComplete(transfer)" aria-label="Complete transfer" color="primary" [disabled]="transfer.status !== 'PENDING' && transfer.status !== 'IN_TRANSIT'">
             <mat-icon>check_circle</mat-icon>
           </button>
           <button mat-icon-button [matTooltip]="'Delete'" (click)="onDelete(transfer)" aria-label="Delete transfer" color="warn" [disabled]="transfer.status === 'COMPLETED'">
