@@ -10,7 +10,7 @@
   </div>
 
   <div class="search-filter-bar">
-    <mat-form-field appearance="outline" class="search-field">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
       <mat-label>Search items</mat-label>
       <input matInput [formControl]="searchControl" placeholder="Search by item code, name...">
       <mat-icon matPrefix>search</mat-icon>
@@ -21,7 +21,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="filter-field">
+    <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
       <mat-label>Warehouse</mat-label>
       <mat-select [formControl]="warehouseFilter">
         <mat-option value="">All Warehouses</mat-option>
@@ -31,6 +31,21 @@
       </mat-select>
       <mat-icon matPrefix>warehouse</mat-icon>
     </mat-form-field>
+  </div>
+
+  <div class="inventory-quick-filters">
+    <button mat-stroked-button [color]="statusFilter() === 'ALL' ? 'primary' : undefined" (click)="setStatusFilter('ALL')">
+      All ({{ getSummaryCounts().total }})
+    </button>
+    <button mat-stroked-button [color]="statusFilter() === 'IN_STOCK' ? 'primary' : undefined" (click)="setStatusFilter('IN_STOCK')">
+      In Stock ({{ getSummaryCounts().inStock }})
+    </button>
+    <button mat-stroked-button [color]="statusFilter() === 'LOW_STOCK' ? 'warn' : undefined" (click)="setStatusFilter('LOW_STOCK')">
+      Low Stock ({{ getSummaryCounts().lowStock }})
+    </button>
+    <button mat-stroked-button [color]="statusFilter() === 'OUT_OF_STOCK' ? 'warn' : undefined" (click)="setStatusFilter('OUT_OF_STOCK')">
+      Out of Stock ({{ getSummaryCounts().outOfStock }})
+    </button>
   </div>
 
   @if (loading()) {
@@ -112,7 +127,7 @@
         </td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 

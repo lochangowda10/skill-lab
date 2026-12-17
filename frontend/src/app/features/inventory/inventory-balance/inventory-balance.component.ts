@@ -44,6 +44,7 @@ export class InventoryBalanceComponent implements OnInit, OnDestroy {
   dataSource = signal<InventoryBalance[]>([]);
 
   loading = signal(false);
+  statusFilter = signal<'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'>('ALL');
   searchControl = new FormControl('');
   warehouseFilter = new FormControl<number | ''>('');
 
@@ -117,18 +118,36 @@ export class InventoryBalanceComponent implements OnInit, OnDestroy {
       });
   }
 
+  setStatusFilter(status: 'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'): void {
+    this.statusFilter.set(status);
+    this.applySearchFilter();
+  }
+
+  getSummaryCounts() {
+    const all = this.allBalances;
+    return {
+      total: all.length,
+      inStock: all.filter(b => b.currentStock > 0 && !b.isLowStock).length,
+      lowStock: all.filter(b => b.currentStock > 0 && b.isLowStock).length,
+      outOfStock: all.filter(b => b.currentStock <= 0).length
+    };
+  }
+
   private applySearchFilter(): void {
     const term = this.searchControl.value?.trim().toLowerCase();
-    if (!term) {
-      this.dataSource.set(this.allBalances);
-      return;
-    }
+    const status = this.statusFilter();
     this.dataSource.set(
-      this.allBalances.filter(b =>
-        b.itemCode?.toLowerCase().includes(term) ||
-        b.itemName?.toLowerCase().includes(term) ||
-        b.warehouseName?.toLowerCase().includes(term)
-      )
+      this.allBalances.filter(b => {
+        if (status === 'IN_STOCK' && !(b.currentStock > 0 && !b.isLowStock)) return false;
+        if (status === 'LOW_STOCK' && !(b.currentStock > 0 && b.isLowStock)) return false;
+        if (status === 'OUT_OF_STOCK' && !(b.currentStock <= 0)) return false;
+        if (!term) return true;
+        return (
+          b.itemCode?.toLowerCase().includes(term) ||
+          b.itemName?.toLowerCase().includes(term) ||
+          b.warehouseName?.toLowerCase().includes(term)
+        );
+      })
     );
   }
 
