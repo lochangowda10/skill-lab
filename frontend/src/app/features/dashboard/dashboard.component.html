@@ -183,6 +183,137 @@
               }
             </mat-card-content>
           </mat-card>
+
+          <mat-card class="chart-card">
+            <mat-card-header>
+              <mat-card-title>Category Share (Pie Chart)</mat-card-title>
+              <mat-card-subtitle>Stock distribution across item categories</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              @if (categoryPieChart().slices.length === 0) {
+                <p class="chart-empty">No category stock data available.</p>
+              } @else {
+                <div class="donut-layout">
+                  <svg viewBox="0 0 150 150" class="donut-svg" aria-label="Category share pie chart">
+                    @for (slice of categoryPieChart().slices; track slice.label) {
+                      <path [attr.d]="slice.path" [attr.fill]="slice.color" stroke="#ffffff" stroke-width="1.5" class="pie-slice">
+                        <title>{{ slice.label }}: {{ slice.value }} ({{ slice.percent }}%)</title>
+                      </path>
+                    }
+                  </svg>
+                  <div class="donut-legend">
+                    @for (slice of categoryPieChart().slices; track slice.label) {
+                      <div class="legend-item">
+                        <span class="legend-dot" [style.background]="slice.color"></span>
+                        <span class="legend-label">{{ slice.label }}</span>
+                        <span class="legend-value">{{ slice.value | number }} ({{ slice.percent }}%)</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="chart-card">
+            <mat-card-header>
+              <mat-card-title>Receipts vs Issues (Line Graph)</mat-card-title>
+              <mat-card-subtitle>Daily stock inflow vs outflow trend</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              @if (movementLineChart().dates.length === 0) {
+                <p class="chart-empty">No dated receipts or issues yet.</p>
+              } @else {
+                <div class="line-legend">
+                  <span><i class="legend-dot" style="background:#2e7d32"></i> Receipts</span>
+                  <span><i class="legend-dot" style="background:#ef6c00"></i> Issues</span>
+                </div>
+                <svg viewBox="0 0 440 190" class="svg-plot" aria-label="Receipts vs issues line graph">
+                  <defs>
+                    <linearGradient id="receiptGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2e7d32" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="38" y1="16" x2="38" y2="162" stroke="#cbd5e1" stroke-width="1" />
+                  <line x1="38" y1="162" x2="424" y2="162" stroke="#cbd5e1" stroke-width="1" />
+                  <line x1="38" y1="89" x2="424" y2="89" stroke="#e2e8f0" stroke-dasharray="4 4" />
+                  <line x1="38" y1="16" x2="424" y2="16" stroke="#e2e8f0" stroke-dasharray="4 4" />
+                  <text x="32" y="20" text-anchor="end" class="axis-label">{{ movementLineChart().maxY }}</text>
+                  <text x="32" y="93" text-anchor="end" class="axis-label">{{ (movementLineChart().maxY / 2) | number:'1.0-0' }}</text>
+                  <text x="32" y="165" text-anchor="end" class="axis-label">0</text>
+
+                  @if (movementLineChart().receiptAreaPath) {
+                    <path [attr.d]="movementLineChart().receiptAreaPath" fill="url(#receiptGrad)" />
+                  }
+                  <path [attr.d]="movementLineChart().receiptPath" fill="none" stroke="#2e7d32" stroke-width="2.5" stroke-linejoin="round" />
+                  <path [attr.d]="movementLineChart().issuePath" fill="none" stroke="#ef6c00" stroke-width="2.5" stroke-linejoin="round" />
+
+                  @for (p of movementLineChart().receiptPoints; track p.date) {
+                    <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" fill="#2e7d32" stroke="#fff" stroke-width="1.5">
+                      <title>{{ p.date }} · Receipt: {{ p.value }}</title>
+                    </circle>
+                    <text [attr.x]="p.x" y="178" text-anchor="middle" class="axis-label">{{ p.date }}</text>
+                  }
+                  @for (p of movementLineChart().issuePoints; track p.date) {
+                    <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" fill="#ef6c00" stroke="#fff" stroke-width="1.5">
+                      <title>{{ p.date }} · Issue: {{ p.value }}</title>
+                    </circle>
+                  }
+                </svg>
+              }
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="chart-card">
+            <mat-card-header>
+              <mat-card-title>Stock Quantity Histogram</mat-card-title>
+              <mat-card-subtitle>SKU count distribution across quantity ranges</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="histogram-chart">
+                @for (bin of stockHistogram(); track bin.label) {
+                  <div class="histogram-col" [matTooltip]="bin.label + ' units: ' + bin.count + ' positions'">
+                    <span class="hist-count">{{ bin.count }}</span>
+                    <div class="hist-bar-wrap">
+                      <div class="hist-bar" [style.height.%]="bin.heightPct" [style.background]="bin.color"></div>
+                    </div>
+                    <span class="hist-label">{{ bin.label }}</span>
+                  </div>
+                }
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="chart-card">
+            <mat-card-header>
+              <mat-card-title>Stock vs Reorder (Scatter Plot)</mat-card-title>
+              <mat-card-subtitle>Above diagonal = healthy, below = low stock</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              @if (scatterPlot().points.length === 0) {
+                <p class="chart-empty">No stock positions to plot.</p>
+              } @else {
+                <div class="line-legend">
+                  <span><i class="legend-dot" style="background:#3f51b5"></i> Healthy</span>
+                  <span><i class="legend-dot" style="background:#e53935"></i> At / Below Reorder</span>
+                </div>
+                <svg viewBox="0 0 440 190" class="svg-plot" aria-label="Stock vs reorder scatter plot">
+                  <line x1="40" y1="16" x2="40" y2="162" stroke="#cbd5e1" stroke-width="1" />
+                  <line x1="40" y1="162" x2="424" y2="162" stroke="#cbd5e1" stroke-width="1" />
+                  <line x1="40" y1="162" [attr.x2]="scatterPlot().lineEnd.x" [attr.y2]="scatterPlot().lineEnd.y" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.5" />
+                  <text x="34" y="20" text-anchor="end" class="axis-label">{{ scatterPlot().maxVal }}</text>
+                  <text x="34" y="165" text-anchor="end" class="axis-label">0</text>
+                  <text x="230" y="182" text-anchor="middle" class="axis-label">Reorder Level →</text>
+                  @for (pt of scatterPlot().points; track $index) {
+                    <circle [attr.cx]="pt.x" [attr.cy]="pt.y" [attr.r]="pt.r" [attr.fill]="pt.color" fill-opacity="0.85" stroke="#fff" stroke-width="1.2">
+                      <title>{{ pt.tooltip }}</title>
+                    </circle>
+                  }
+                </svg>
+              }
+            </mat-card-content>
+          </mat-card>
         </div>
       </section>
 

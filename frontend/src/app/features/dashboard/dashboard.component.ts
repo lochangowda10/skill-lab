@@ -14,11 +14,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CommonModule } from '@angular/common';
 import { InventoryService } from '../../core/services/inventory.service';
+import { ItemService } from '../../core/services/item.service';
 import { WarehouseService } from '../../core/services/warehouse.service';
 import { StockReceiptService } from '../../core/services/stock-receipt.service';
 import { StockIssueService } from '../../core/services/stock-issue.service';
 import { StockTransferService } from '../../core/services/stock-transfer.service';
-import { DashboardStats, InventoryBalance, LowStockItem, StockIssue, StockReceipt, StockTransfer, Warehouse } from '../../shared/models';
+import { DashboardStats, InventoryBalance, Item, LowStockItem, StockIssue, StockReceipt, StockTransfer, Warehouse } from '../../shared/models';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 
 interface BarMetric {
@@ -50,6 +51,39 @@ interface RecentMovement {
   status?: string;
 }
 
+interface PieSlice {
+  label: string;
+  value: number;
+  percent: number;
+  color: string;
+  path: string;
+}
+
+interface LineSeriesData {
+  dates: string[];
+  receiptPath: string;
+  receiptAreaPath: string;
+  issuePath: string;
+  receiptPoints: { x: number; y: number; date: string; value: number }[];
+  issuePoints: { x: number; y: number; date: string; value: number }[];
+  maxY: number;
+}
+
+interface HistogramBin {
+  label: string;
+  count: number;
+  heightPct: number;
+  color: string;
+}
+
+interface ScatterPoint {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  tooltip: string;
+}
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -76,6 +110,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   stats = signal<DashboardStats | null>(null);
+  items = signal<Item[]>([]);
   warehouses = signal<Warehouse[]>([]);
   lowStockItems = signal<LowStockItem[]>([]);
   balances = signal<InventoryBalance[]>([]);
@@ -222,6 +257,170 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return { total, slices };
   });
 
+  categoryPieChart = computed<{ total: number; slices: PieSlice[] }>(() => {
+    const categoryByItemId = new Map<number, string>();
+    for (const item of this.items()) {
+      if (item.itemId) {
+        categoryByItemId.set(item.itemId, item.category || 'Uncategorized');
+      }
+    }
+    const totals = new Map<string, number>();
+    for (const b of this.filteredBalances()) {
+      const cat = categoryByItemId.get(b.itemId) || 'General';
+      totals.set(cat, (totals.get(cat) || 0) + Math.max(0, Number(b.currentStock || 0)));
+    }
+    const entries = Array.from(totals.entries())
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((sum, [, v]) => sum + v, 0);
+    const colors = ['#3f51b5', '#00897b', '#fb8c00', '#8e24aa', '#e53935', '#039be5'];
+
+    const cx = 75;
+    const cy = 75;
+    const radius = 64;
+    let angle = -Math.PI / 2;
+    const slices: PieSlice[] = entries.map(([label, value], idx) => {
+      const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+      const sliceAngle = total > 0 ? (value / total) * Math.PI * 2 : 0;
+      const endAngle = angle + sliceAngle;
+      const x1 = cx + radius * Math.cos(angle);
+      const y1 = cy + radius * Math.sin(angle);
+      const x2 = cx + radius * Math.cos(endAngle);
+      const y2 = cy + radius * Math.sin(endAngle);
+      const largeArc = sliceAngle > Math.PI ? 1 : 0;
+      const path = entries.length === 1
+        ? `M ${cx} ${cy - radius} A ${radius} ${radius} 0 1 1 ${cx - 0.01} ${cy - radius} Z`
+        : `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      angle = endAngle;
+      return { label, value: Math.round(value), percent: pct, color: colors[idx % colors.length], path };
+    });
+
+    return { total: Math.round(total), slices };
+  });
+
+  movementLineChart = computed<LineSeriesData>(() => {
+    const whId = this.selectedWarehouseId();
+    const dateMap = new Map<string, { r: number; i: number }>();
+
+    for (const rec of this.receipts()) {
+      if (whId && rec.warehouseId !== whId) continue;
+      const d = (rec.receiptDate || '').slice(0, 10);
+      if (!d) continue;
+      const cur = dateMap.get(d) || { r: 0, i: 0 };
+      cur.r += Number(rec.quantity || 0);
+      dateMap.set(d, cur);
+    }
+    for (const iss of this.issues()) {
+      if (whId && iss.warehouseId !== whId) continue;
+      const d = (iss.issueDate || '').slice(0, 10);
+      if (!d) continue;
+      const cur = dateMap.get(d) || { r: 0, i: 0 };
+      cur.i += Number(iss.quantity || 0);
+      dateMap.set(d, cur);
+    }
+
+    const dates = Array.from(dateMap.keys()).sort().slice(-10);
+    if (dates.length === 0) {
+      return { dates: [], receiptPath: '', receiptAreaPath: '', issuePath: '', receiptPoints: [], issuePoints: [], maxY: 0 };
+    }
+
+    const maxY = Math.max(
+      ...dates.map(d => Math.max(dateMap.get(d)!.r, dateMap.get(d)!.i)),
+      10
+    );
+    const padL = 38;
+    const padR = 16;
+    const padT = 16;
+    const padB = 28;
+    const w = 440;
+    const h = 190;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const toX = (idx: number) => dates.length === 1 ? padL + plotW / 2 : padL + (idx / (dates.length - 1)) * plotW;
+    const toY = (val: number) => padT + plotH - (val / maxY) * plotH;
+
+    const receiptPoints = dates.map((d, idx) => ({
+      x: Math.round(toX(idx)),
+      y: Math.round(toY(dateMap.get(d)!.r)),
+      date: d.slice(5),
+      value: Math.round(dateMap.get(d)!.r)
+    }));
+    const issuePoints = dates.map((d, idx) => ({
+      x: Math.round(toX(idx)),
+      y: Math.round(toY(dateMap.get(d)!.i)),
+      date: d.slice(5),
+      value: Math.round(dateMap.get(d)!.i)
+    }));
+
+    const receiptPath = receiptPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    const issuePath = issuePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    const baseY = padT + plotH;
+    const receiptAreaPath = receiptPoints.length > 0
+      ? `${receiptPath} L ${receiptPoints[receiptPoints.length - 1].x} ${baseY} L ${receiptPoints[0].x} ${baseY} Z`
+      : '';
+
+    return { dates: dates.map(d => d.slice(5)), receiptPath, receiptAreaPath, issuePath, receiptPoints, issuePoints, maxY: Math.round(maxY) };
+  });
+
+  stockHistogram = computed<HistogramBin[]>(() => {
+    const bins = [
+      { label: '0', min: -Infinity, max: 0, count: 0, color: '#e53935' },
+      { label: '1–50', min: 0.001, max: 50, count: 0, color: '#fb8c00' },
+      { label: '51–150', min: 50.001, max: 150, count: 0, color: '#42a5f5' },
+      { label: '151–400', min: 150.001, max: 400, count: 0, color: '#3f51b5' },
+      { label: '401+', min: 400.001, max: Infinity, count: 0, color: '#2e7d32' }
+    ];
+    for (const b of this.filteredBalances()) {
+      const qty = Number(b.currentStock || 0);
+      const bin = bins.find(x => qty >= x.min && qty <= x.max);
+      if (bin) bin.count++;
+    }
+    const maxCount = Math.max(...bins.map(b => b.count), 1);
+    return bins.map(b => ({
+      label: b.label,
+      count: b.count,
+      heightPct: b.count > 0 ? Math.max(12, Math.round((b.count / maxCount) * 100)) : 4,
+      color: b.color
+    }));
+  });
+
+  scatterPlot = computed<{ points: ScatterPoint[]; maxVal: number; lineEnd: { x: number; y: number } }>(() => {
+    const list = this.filteredBalances();
+    const maxVal = Math.max(
+      ...list.map(b => Math.max(Number(b.reorderLevel || 0), Number(b.currentStock || 0))),
+      100
+    );
+    const padL = 40;
+    const padB = 28;
+    const padT = 16;
+    const padR = 16;
+    const w = 440;
+    const h = 190;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const points: ScatterPoint[] = list.map(b => {
+      const reorder = Number(b.reorderLevel || 0);
+      const stock = Number(b.currentStock || 0);
+      const x = Math.round(padL + (reorder / maxVal) * plotW);
+      const y = Math.round(padT + plotH - (stock / maxVal) * plotH);
+      return {
+        x,
+        y,
+        r: stock <= reorder ? 6 : 5,
+        color: stock <= reorder ? '#e53935' : '#3f51b5',
+        tooltip: `${b.itemCode} (${b.warehouseName || 'WH-' + b.warehouseId}): Stock ${stock} / Reorder ${reorder}`
+      };
+    });
+
+    return {
+      points,
+      maxVal: Math.round(maxVal),
+      lineEnd: { x: padL + plotW, y: padT }
+    };
+  });
+
   recentMovements = computed<RecentMovement[]>(() => {
     const whId = this.selectedWarehouseId();
     const items: RecentMovement[] = [];
@@ -271,6 +470,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   constructor(
     private inventoryService: InventoryService,
+    private itemService: ItemService,
     private warehouseService: WarehouseService,
     private receiptService: StockReceiptService,
     private issueService: StockIssueService,
@@ -293,6 +493,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     forkJoin({
       stats: this.inventoryService.getDashboardStats(),
+      items: this.itemService.getAll({ page: 0, size: 1000 }).pipe(catchError(() => of(null))),
       warehouses: this.warehouseService.getActive().pipe(catchError(() => of(null))),
       lowStock: this.inventoryService.getLowStock().pipe(catchError(() => of([] as LowStockItem[]))),
       balances: this.inventoryService.getBalances().pipe(catchError(() => of([] as InventoryBalance[]))),
@@ -302,8 +503,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: ({ stats, warehouses, lowStock, balances, receipts, issues, transfers }) => {
+        next: ({ stats, items, warehouses, lowStock, balances, receipts, issues, transfers }) => {
           this.stats.set(stats);
+          this.items.set(items ? items.content : []);
           this.warehouses.set(warehouses ? warehouses.content : []);
           this.lowStockItems.set(lowStock);
           this.balances.set(balances);
