@@ -1,7 +1,16 @@
 <div class="dashboard-container">
   <div class="page-header">
     <h1 class="page-title">Dashboard</h1>
-    <div class="page-actions">
+    <div class="page-actions dashboard-controls">
+      <mat-form-field appearance="outline" class="wh-filter-field" subscriptSizing="dynamic">
+        <mat-label>Filter Warehouse</mat-label>
+        <mat-select [ngModel]="selectedWarehouseId()" (ngModelChange)="selectedWarehouseId.set($event)">
+          <mat-option [value]="null">All Warehouses</mat-option>
+          @for (wh of warehouses(); track wh.warehouseId) {
+            <mat-option [value]="wh.warehouseId">{{ wh.warehouseCode }} - {{ wh.warehouseName }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
       <button mat-raised-button color="primary" (click)="loadDashboardData()">
         <mat-icon>refresh</mat-icon>
         Refresh
@@ -24,7 +33,11 @@
       <section class="stats-section">
         <div class="stats-grid">
           @for (stat of getStatCardConfig(); track stat.label) {
-            <mat-card class="stat-card" [ngClass]="'stat-' + stat.color">
+            <mat-card
+              class="stat-card clickable-card"
+              [ngClass]="'stat-' + stat.color"
+              (click)="onStatCardClick(stat.route, stat.scrollTo)"
+              [matTooltip]="stat.scrollTo ? 'Jump to Low Stock list' : 'Open ' + stat.label">
               <mat-card-content>
                 <div class="stat-content">
                   <div class="stat-icon" [style.color]="'var(--mat-sys-' + stat.color + ')'">
@@ -173,22 +186,34 @@
         </div>
       </section>
 
-      <section class="low-stock-section">
+      <section class="low-stock-section" id="low-stock-section">
         <div class="section-header">
-          <h2>Low Stock Items</h2>
-          <span class="item-count">{{ lowStockItems().length }} items need attention</span>
+          <div>
+            <h2>Low Stock Items</h2>
+            <span class="item-count">{{ filteredLowStockItems().length }} items need attention</span>
+          </div>
+          <mat-form-field appearance="outline" class="low-stock-search" subscriptSizing="dynamic">
+            <mat-label>Search low stock</mat-label>
+            <input matInput [ngModel]="lowStockQuery()" (ngModelChange)="lowStockQuery.set($event)" placeholder="Item code, name or warehouse...">
+            <mat-icon matPrefix>search</mat-icon>
+            @if (lowStockQuery()) {
+              <button matSuffix mat-icon-button aria-label="Clear" (click)="lowStockQuery.set('')">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
         </div>
 
-        @if (lowStockItems().length === 0) {
+        @if (filteredLowStockItems().length === 0) {
           <mat-card class="empty-state">
             <mat-card-content>
               <mat-icon class="empty-icon">check_circle</mat-icon>
-              <p>All items are well stocked!</p>
+              <p>All matching items are well stocked!</p>
             </mat-card-content>
           </mat-card>
         } @else {
-          <div class="table-container">
-            <table mat-table [dataSource]="lowStockItems()" class="low-stock-table">
+          <div class="table-container scrollable-table">
+            <table mat-table [dataSource]="filteredLowStockItems()" class="low-stock-table">
               <ng-container matColumnDef="itemCode">
                 <th mat-header-cell *matHeaderCellDef>Item Code</th>
                 <td mat-cell *matCellDef="let item">{{ item.itemCode }}</td>
@@ -231,11 +256,41 @@
                 </td>
               </ng-container>
 
-              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
               <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
             </table>
           </div>
         }
+      </section>
+
+      <section class="recent-movements-section">
+        <div class="section-header">
+          <h2>Recent Stock Movements</h2>
+          <span class="item-count">Scrollable audit trail (click any item to open details)</span>
+        </div>
+        <mat-card class="movements-card">
+          <mat-card-content>
+            @if (recentMovements().length === 0) {
+              <p class="chart-empty">No stock movements recorded yet.</p>
+            } @else {
+              <div class="movements-scroll">
+                @for (m of recentMovements(); track m.number + m.type) {
+                  <a class="movement-row" [routerLink]="m.route">
+                    <span class="movement-badge" [ngClass]="'badge-' + m.type.toLowerCase()">{{ m.type }}</span>
+                    <div class="movement-main">
+                      <strong>{{ m.number }}</strong> · {{ m.itemName }}
+                      <div class="movement-sub">{{ m.detail }}</div>
+                    </div>
+                    <div class="movement-right">
+                      <span class="movement-qty">{{ m.type === 'ISSUE' ? '-' : '+' }}{{ m.quantity }}</span>
+                      <span class="movement-date">{{ m.date }}</span>
+                    </div>
+                  </a>
+                }
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
       </section>
 
       <section class="quick-actions-section">

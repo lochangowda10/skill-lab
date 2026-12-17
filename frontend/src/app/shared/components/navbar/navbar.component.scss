@@ -69,15 +69,26 @@
 }
 
 .menu-button {
+  display: none;
   color: white;
 }
 
-@media (max-width: 768px) {
+.active-menu-item {
+  background-color: rgba(63, 81, 181, 0.12);
+  font-weight: 600;
+}
+
+@media (max-width: 1080px) {
+  .menu-button {
+    display: inline-flex;
+  }
+
   .nav-links {
     display: none;
   }
 
   .app-title {
-    margin-left: 0;
+    margin-left: 4px;
+    font-size: 1.05rem;
   }
 }

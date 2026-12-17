@@ -1,7 +1,16 @@
 <mat-toolbar color="primary" class="navbar">
-  <button mat-icon-button class="menu-button" aria-label="Menu">
+  <button mat-icon-button class="menu-button" [matMenuTriggerFor]="mobileNavMenu" aria-label="Navigation menu">
     <mat-icon>menu</mat-icon>
   </button>
+
+  <mat-menu #mobileNavMenu="matMenu">
+    @for (item of menuItems; track item.route) {
+      <a mat-menu-item [routerLink]="item.route" routerLinkActive="active-menu-item">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </mat-menu>
 
   <span class="app-title" routerLink="/dashboard">
     <mat-icon>warehouse</mat-icon>
@@ -19,23 +28,31 @@
 
   <span class="spacer"></span>
 
-  <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="User menu">
-    <mat-icon>account_circle</mat-icon>
+  <button mat-icon-button [matMenuTriggerFor]="quickCreateMenu" aria-label="Quick create">
+    <mat-icon>add_circle_outline</mat-icon>
   </button>
 
-  <mat-menu #userMenu="matMenu">
-    <button mat-menu-item>
-      <mat-icon>person</mat-icon>
-      Profile
-    </button>
-    <button mat-menu-item>
-      <mat-icon>settings</mat-icon>
-      Settings
-    </button>
+  <mat-menu #quickCreateMenu="matMenu">
+    <a mat-menu-item routerLink="/items/new">
+      <mat-icon>add_box</mat-icon>
+      <span>New Item</span>
+    </a>
+    <a mat-menu-item routerLink="/warehouses/new">
+      <mat-icon>add_location</mat-icon>
+      <span>New Warehouse</span>
+    </a>
     <mat-divider></mat-divider>
-    <button mat-menu-item>
-      <mat-icon>logout</mat-icon>
-      Logout
-    </button>
+    <a mat-menu-item routerLink="/receipts/new">
+      <mat-icon>download</mat-icon>
+      <span>Record Receipt</span>
+    </a>
+    <a mat-menu-item routerLink="/issues/new">
+      <mat-icon>upload</mat-icon>
+      <span>Record Issue</span>
+    </a>
+    <a mat-menu-item routerLink="/transfers/new">
+      <mat-icon>swap_horiz</mat-icon>
+      <span>Create Transfer</span>
+    </a>
   </mat-menu>
 </mat-toolbar>

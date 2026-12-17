@@ -68,7 +68,105 @@ body {
 // Table responsive
 .table-container {
   overflow-x: auto;
+  overflow-y: auto;
   max-height: 600px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scrollable-table {
+  max-height: 380px;
+}
+
+.clickable-card {
+  cursor: pointer;
+}
+
+.dashboard-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wh-filter-field {
+  min-width: 240px;
+}
+
+.low-stock-search {
+  min-width: 260px;
+}
+
+.recent-movements-section {
+  margin-bottom: 24px;
+}
+
+.movements-scroll {
+  max-height: 340px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.movement-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #eceff1;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 0.15s, border-color 0.15s;
+
+  &:hover {
+    background-color: #f5f7ff;
+    border-color: #c5cae9;
+  }
+}
+
+.movement-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  min-width: 72px;
+  text-align: center;
+}
+
+.badge-receipt { background: #e8f5e9; color: #2e7d32; }
+.badge-issue { background: #fff3e0; color: #ef6c00; }
+.badge-transfer { background: #e3f2fd; color: #1565c0; }
+
+.movement-main {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.movement-sub {
+  font-size: 0.78rem;
+  color: #666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movement-right {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+
+.movement-qty {
+  font-weight: 700;
+  color: #222;
+}
+
+.movement-date {
+  font-size: 0.75rem;
+  color: #777;
 }
 
 // Form field spacing
@@ -103,6 +201,18 @@ body {
   .form-row {
     flex-direction: column;
     gap: 0;
+  }
+
+  .wh-filter-field,
+  .low-stock-search,
+  .dashboard-controls {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 
