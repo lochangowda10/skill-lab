@@ -198,3 +198,182 @@ mat-card-content {
 .mat-mdc-form-field-invalid .mat-mdc-form-field-icon-suffix {
   color: #f44336 !important;
 }
+
+// Dashboard analytics charts
+.analytics-section {
+  margin-bottom: 24px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.chart-card {
+  border-radius: 10px;
+}
+
+.chart-empty {
+  color: #777;
+  text-align: center;
+  padding: 24px 0;
+  margin: 0;
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.875rem;
+  margin-bottom: 4px;
+}
+
+.bar-label {
+  font-weight: 500;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-value {
+  font-weight: 700;
+  color: #222;
+  white-space: nowrap;
+
+  small {
+    font-weight: 400;
+    color: #666;
+    font-size: 0.75rem;
+  }
+}
+
+.bar-track {
+  width: 100%;
+  height: 10px;
+  background-color: #eceff1;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+
+.donut-svg {
+  width: 150px;
+  height: 150px;
+  flex-shrink: 0;
+}
+
+.donut-total {
+  font-size: 22px;
+  font-weight: 700;
+  fill: #222;
+}
+
+.donut-caption {
+  font-size: 11px;
+  fill: #666;
+  text-transform: uppercase;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 170px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-label {
+  flex: 1;
+  color: #444;
+}
+
+.legend-value {
+  font-weight: 600;
+  color: #222;
+}
+
+.subchart-divider {
+  height: 1px;
+  background: #eee;
+  margin: 16px 0 12px;
+}
+
+.subchart-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #666;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.status-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.status-pill-card {
+  background: #f8f9fa;
+  border-radius: 6px;
+  border-left: 4px solid #3f51b5;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+
+  .pill-count {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #222;
+  }
+
+  .pill-label {
+    font-size: 0.72rem;
+    color: #666;
+  }
+}
+
+@media (max-width: 768px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .status-pills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
