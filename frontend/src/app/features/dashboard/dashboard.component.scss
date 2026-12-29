@@ -114,7 +114,9 @@
 
 .table-container {
   border-radius: 8px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 460px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
